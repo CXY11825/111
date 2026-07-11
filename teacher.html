@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>老师工作台</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+body { background: linear-gradient(135deg, #667eea10, #764ba210, #FFF8F2); min-height:100vh; }
+.header { background: linear-gradient(135deg, #667eea, #764ba2); }
+.welcome { text-align: center; padding: 40px 20px 30px; }
+.welcome .icon { font-size: 60px; }
+.welcome h2 { font-size: 24px; color: var(--text); margin: 10px 0 4px; }
+.welcome p { color: var(--text-dim); font-size: 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; max-width: 800px; margin: 0 auto; padding: 0 28px 40px; }
+.module-card { background: var(--card-bg); border-radius: 16px; padding: 32px 28px; box-shadow: 0 4px 24px rgba(139,115,85,0.08); border: 1px solid var(--border); text-decoration: none; color: var(--text); transition: all 0.3s; display: block; }
+.module-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(139,115,85,0.14); border-color: var(--warm); }
+.module-card .m-icon { font-size: 44px; margin-bottom: 14px; }
+.module-card .m-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.module-card .m-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; margin-bottom: 16px; }
+.module-card .m-btn { display: inline-block; padding: 10px 24px; border-radius: 10px; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; font-weight: 700; font-size: 14px; }
+.module-card.pickup .m-btn { background: linear-gradient(135deg, #FF8C42, #FFAA6E); }
+.module-card.sleep .m-btn { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>👩‍🏫 老师工作台</h1>
+  <a href="/login.html" style="color:#fff;text-decoration:none;">← 返回登录</a>
+</div>
+<div class="welcome">
+  <div class="icon">👩‍🏫</div>
+  <h2>欢迎，老师！</h2>
+  <p>选择以下模块进入完整功能页面</p>
+</div>
+<div class="cards">
+  <a href="/pickup.html" class="module-card pickup">
+    <div class="m-icon">🚸</div>
+    <div class="m-title">接送安全系统</div>
+    <div class="m-desc">孩子签到 · 家长接送 · 黑名单告警 · 接送记录 · 关系管理</div>
+    <span class="m-btn">进入模块 →</span>
+  </a>
+  <a href="/sleep.html" class="module-card sleep">
+    <div class="m-icon">😴</div>
+    <div class="m-title">午睡检测系统</div>
+    <div class="m-desc">床位传感器 · 睡眠状态 · 离床告警 · 午睡快照 · 拍照上传</div>
+    <span class="m-btn">进入模块 →</span>
+  </a>
+</div>
+</body>
+</html>

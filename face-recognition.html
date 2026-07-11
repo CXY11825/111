@@ -1,0 +1,1145 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人脸识别 - 智慧接送安全系统</title>
+<style>
+:root {
+  --warm: #FF8C42; --warm-light: #FFFAF5; --warm-border: #F0E6DA;
+  --text: #4A3728; --text-dim: #8B7355; --bg: #FFF8F2;
+  --green: #5CB85C; --red: #E74C3C; --blue: #3498DB;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height:100vh; }
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #FF8C42, #FFAA6E, #FFC896);
+  color: #fff; padding: 14px 28px;
+  display: flex; justify-content: space-between; align-items: center;
+  box-shadow: 0 4px 20px rgba(255,140,66,0.25);
+}
+.header h1 { font-size: 22px; font-weight: 700; }
+.header .links { display:flex; gap:12px; align-items:center; }
+.header .links a {
+  color: rgba(255,255,255,0.9); text-decoration: none;
+  padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  border: 1px solid rgba(255,255,255,0.3); transition: all 0.2s;
+}
+.header .links a:hover { background: rgba(255,255,255,0.15); }
+
+/* Nav */
+.nav {
+  display:flex; gap:2px; background:#fff; padding:6px 28px;
+  border-bottom: 1px solid var(--warm-border); box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+.nav-btn {
+  border:none; background:transparent; padding:10px 20px; border-radius:10px;
+  cursor:pointer; font-size:14px; font-weight:600; color:var(--text-dim);
+  transition: all 0.2s; font-family: inherit;
+}
+.nav-btn:hover { background: var(--warm-light); color: var(--warm); }
+.nav-btn.active { background: var(--warm); color: #fff; }
+
+/* Main */
+.main { max-width:1400px; margin:0 auto; padding:20px 28px; }
+.page { display:none; }
+.page.active { display:block; }
+
+/* Cards */
+.card {
+  background:#fff; border-radius:14px; padding:24px; margin-bottom:20px;
+  box-shadow: 0 2px 16px rgba(139,115,85,0.06); border: 1px solid var(--warm-border);
+}
+.card h3 { font-size:16px; color:var(--text); margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+
+/* Grid */
+.row { display:flex; gap:20px; flex-wrap:wrap; }
+.col-2 { flex:1; min-width:400px; }
+.col-3 { flex:1; min-width:280px; }
+
+/* Form */
+.form-row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+.field { display:flex; flex-direction:column; gap:4px; min-width:120px; flex:1; }
+.field label { font-size:12px; color:var(--text-dim); font-weight:600; }
+.field input, .field select {
+  padding:10px 14px; border:1.5px solid var(--warm-border); border-radius:10px;
+  font-size:14px; background:#FFFAF5; color:var(--text); font-family:inherit;
+}
+.field input:focus, .field select:focus { outline:none; border-color:var(--warm); background:#fff; }
+
+/* Buttons */
+.btn {
+  padding:10px 22px; border-radius:10px; font-size:14px; font-weight:700;
+  cursor:pointer; border:none; transition:all 0.2s; font-family:inherit;
+  white-space:nowrap; height:42px; display:inline-flex; align-items:center; gap:6px;
+}
+.btn-primary { background:linear-gradient(135deg,#FF8C42,#FFAA6E); color:#fff; box-shadow:0 4px 14px rgba(255,140,66,0.3); }
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(255,140,66,0.4); }
+.btn-success { background: var(--green); color:#fff; }
+.btn-success:hover { background: #4CA84C; }
+.btn-danger { background: var(--red); color:#fff; }
+.btn-danger:hover { background: #D73C2C; }
+.btn-outline { background:#fff; border:2px solid var(--warm-border); color:var(--text-dim); }
+.btn-outline:hover { border-color:var(--warm); color:var(--warm); }
+.btn:disabled { opacity:0.6; cursor:not-allowed; }
+
+/* Camera */
+.camera-container {
+  position:relative; background:#000; border-radius:14px; overflow:hidden;
+  width:100%; max-width:640px; margin:0 auto; aspect-ratio:4/3;
+}
+.camera-container video {
+  width:100%; height:100%; object-fit:cover; display:block;
+}
+.camera-overlay {
+  position:absolute; bottom:0; left:0; right:0; z-index:2;
+  background:linear-gradient(transparent, rgba(0,0,0,0.7));
+  padding:12px 16px; color:#fff; font-size:13px; font-weight:600;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.camera-controls { display:flex; gap:12px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+/* capture preview */
+.capture-preview {
+  margin-top:12px; border-radius:10px; border:2px solid var(--warm-border);
+  max-width:320px; display:none;
+}
+.capture-preview img { width:100%; border-radius:8px; display:block; }
+
+/* Result card */
+.result-card {
+  background:#fff; border-radius:14px; padding:20px; margin-top:16px;
+  border: 2px solid var(--warm-border); display:flex; align-items:center; gap:16px;
+}
+.result-card.known { border-color: var(--green); background: #f0faf0; }
+.result-card.unknown { border-color: var(--red); background: #fff5f5; }
+.result-card .avatar {
+  width:64px; height:64px; border-radius:50%; display:flex;
+  align-items:center; justify-content:center; font-size:32px;
+}
+.result-card.known .avatar { background: #E8F8F0; }
+.result-card.unknown .avatar { background: #FFEAEA; }
+.result-info { flex:1; }
+.result-info .name { font-size:20px; font-weight:800; }
+.result-info .detail { font-size:13px; color:var(--text-dim); margin-top:4px; }
+.result-info .confidence { font-size:12px; margin-top:2px; }
+
+/* Face list */
+.face-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:16px; }
+.face-card {
+  background:#fff; border-radius:12px; overflow:hidden;
+  border:1px solid var(--warm-border); transition:all 0.2s;
+}
+.face-card:hover { transform:translateY(-2px); box-shadow:0 4px 16px rgba(139,115,85,0.1); }
+.face-card img { width:100%; height:160px; object-fit:cover; }
+.face-card .info { padding:12px; }
+.face-card .info .fc-name { font-weight:700; font-size:15px; }
+.face-card .info .fc-meta { font-size:12px; color:var(--text-dim); margin-top:4px; }
+.face-card .info .fc-actions { margin-top:8px; display:flex; gap:6px; }
+
+/* Tags */
+.tag { display:inline-block; padding:2px 10px; border-radius:10px; font-size:12px; font-weight:600; }
+.tag-child { background:#E8F4FD; color:#2471A3; }
+.tag-parent { background:#FFF0E5; color:#E67A35; }
+.tag-temp { background:#FEF3E2; color:#D4A017; }
+.tag-perm { background:#E8F8F0; color:#3C8A3C; }
+.tag-waiting { background:#FFF0E5; color:#E67A35; }
+.tag-completed { background:#E8F8F0; color:#3C8A3C; }
+.tag-stranded { background:#FFEAEA; color:#C0392B; }
+
+/* Alert box */
+.alert-box {
+  border:2px solid var(--red); background:#FFF5F5; border-radius:14px;
+  padding:16px 20px; display:flex; align-items:center; gap:12px;
+  animation:pulse 1.5s ease-in-out infinite; margin-bottom:16px;
+}
+@keyframes pulse {
+  0%,100% { box-shadow:0 0 0 0 rgba(231,76,60,0.3); }
+  50% { box-shadow:0 0 0 12px rgba(231,76,60,0); }
+}
+.alert-box .icon { font-size:36px; }
+
+/* Stats */
+.stat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
+.stat {
+  background:#fff; border-radius:14px; padding:20px; box-shadow:0 2px 16px rgba(139,115,85,0.06);
+  border:1px solid var(--warm-border); display:flex; align-items:center; gap:14px;
+}
+.stat .icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px; }
+.stat .num { font-size:28px; font-weight:800; }
+.stat .label { font-size:12px; color:var(--text-dim); }
+
+/* Table */
+table { width:100%; border-collapse:collapse; }
+th, td { padding:10px 14px; text-align:left; border-bottom:1px solid var(--warm-border); font-size:13px; }
+th { background:var(--warm-light); color:var(--text-dim); font-weight:600; font-size:12px; }
+tr:hover { background:var(--warm-light); }
+
+/* Toast */
+.toast {
+  position:fixed; top:20px; right:20px; z-index:9999;
+  padding:14px 24px; border-radius:12px; font-weight:600; font-size:14px;
+  color:#fff; animation:slideIn 0.3s ease; box-shadow:0 6px 24px rgba(0,0,0,0.15);
+  display:none;
+}
+@keyframes slideIn { from {transform:translateX(120%);opacity:0} to {transform:translateX(0);opacity:1} }
+.toast.success { background:var(--green); }
+.toast.error { background:var(--red); }
+.toast.warning { background:#F0AD4E; }
+
+/* Status bar */
+.status-bar {
+  position:fixed; bottom:0; left:0; right:0;
+  background:#fff; border-top:1px solid var(--warm-border);
+  padding:8px 28px; display:flex; justify-content:space-between;
+  font-size:12px; color:var(--text-dim); z-index:100;
+}
+.status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; }
+.status-dot.green { background:var(--green); }
+.status-dot.red { background:var(--red); }
+
+/* Expire countdown */
+.countdown { color:var(--red); font-weight:700; animation:pulse 1s infinite; }
+
+/* Loading spinner */
+.spinner {
+  display:inline-block; width:16px; height:16px;
+  border:2px solid rgba(255,255,255,0.3); border-top-color:#fff;
+  border-radius:50%; animation:spin 0.6s linear infinite;
+}
+@keyframes spin { to {transform:rotate(360deg)} }
+
+.hidden { display:none !important; }
+.empty { text-align:center; padding:40px; color:var(--text-dim); }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>📸 人脸识别系统</h1>
+  <div class="links">
+    <span id="sys-status">🟢 系统运行中</span>
+    <a href="pickup.html">🏫 接送面板</a>
+        
+  </div>
+</div>
+
+<!-- Nav -->
+<div class="nav">
+  <button class="nav-btn active" data-page="page-camera">📷 实时识别</button>
+  <button class="nav-btn" data-page="page-register">📝 人脸注册</button>
+  <button class="nav-btn" data-page="page-faces">👥 人脸库</button>
+  <button class="nav-btn" data-page="page-flow">🔄 接送流程</button>
+  <button class="nav-btn" data-page="page-logs">📋 识别日志</button>
+</div>
+
+<!-- Main content -->
+<div class="main">
+
+  <!-- ============ 实时识别页 ============ -->
+  <div id="page-camera" class="page active">
+    <div class="row">
+      <div class="col-2">
+        <div class="card">
+          <h3>📷 实时摄像头</h3>
+          <div class="camera-container" id="camera-box">
+            <video id="camera-video" autoplay playsinline muted></video>
+            <div class="camera-overlay" id="camera-label">点击"开启摄像头"</div>
+          </div>
+          <div class="camera-controls">
+            <button class="btn btn-primary" id="btn-camera-start" onclick="toggleCamera()">📷 开启摄像头</button>
+          </div>
+          <div class="capture-preview" id="camera-preview"><img id="camera-preview-img"></div>
+        </div>
+      </div>
+      <div class="col-2">
+        <div class="card" id="session-panel" style="display:none; border-left:4px solid #FF8C42; animation:pulse 1.5s ease-in-out infinite;">
+          <h3>🔄 配对会话进行中</h3>
+          <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap;">
+            <div style="font-size:36px; font-weight:800; color:#FF8C42;" id="session-timer">60s</div>
+            <div style="flex:1;">
+              <div style="font-size:14px;">孩子: <span id="session-child" style="font-weight:700;color:var(--text-dim);">等待识别...</span></div>
+              <div style="font-size:14px;">家长: <span id="session-parent" style="font-weight:700;color:var(--text-dim);">等待识别...</span></div>
+              <div style="font-size:12px;color:var(--text-dim);margin-top:4px;" id="session-status">红外已触发，请面向摄像头</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="pass-banner" style="display:none; border:3px solid #5CB85C; background:#e8fbe8;">
+          <div style="text-align:center;">
+            <div style="font-size:64px;">✅</div>
+            <div style="font-size:24px; font-weight:800; color:#2d8a2d;">安全检测通过！</div>
+            <div style="font-size:16px; margin-top:8px;" id="pass-detail"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🔍 最新识别结果</h3>
+          <div id="recognize-result">
+            <div class="empty">等待识别...</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>📊 今日统计</h3>
+          <div class="stat-row" style="margin-bottom:0;">
+            <div class="stat"><div class="icon" style="background:#FFF0E5;">⏳</div><div><div class="num" id="st-waiting">0</div><div class="label">等待接送</div></div></div>
+            <div class="stat"><div class="icon" style="background:#E8F8F0;">✅</div><div><div class="num" id="st-completed">0</div><div class="label">已完成</div></div></div>
+            <div class="stat"><div class="icon" style="background:#FFEAEA;">🚨</div><div><div class="num" id="st-stranded">0</div><div class="label">滞留告警</div></div></div>
+            <div class="stat"><div class="icon" style="background:#E8F4FD;">👤</div><div><div class="num" id="st-faces">0</div><div class="label">人脸库</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 人脸注册页 ============ -->
+  <div id="page-register" class="page">
+    <div class="row">
+      <div class="col-2">
+        <div class="card">
+          <h3>📸 拍照注册</h3>
+          <div class="camera-container" style="max-width:400px;" id="reg-camera-box">
+            <video id="reg-camera-video" autoplay playsinline muted></video>
+            <div class="camera-overlay">点击拍照按钮</div>
+          </div>
+          <div class="camera-controls">
+            <button class="btn btn-primary" id="btn-reg-camera" onclick="toggleRegCamera()">📷 开启注册摄像头</button>
+            <button class="btn btn-success" id="btn-capture" onclick="captureRegPhoto()" disabled>📸 拍照</button>
+          </div>
+          <div class="capture-preview" id="reg-preview"><img id="reg-preview-img"></div>
+        </div>
+      </div>
+      <div class="col-2">
+        <div class="card">
+          <h3>📝 注册信息</h3>
+          <div class="form-row" style="flex-direction:column;gap:12px;">
+            <div class="field"><label>姓名 *</label><input type="text" id="reg-name" placeholder="如: 张三"></div>
+            <div class="field">
+              <label>人员类型 *</label>
+              <select id="reg-type"><option value="parent">👨‍👩‍👧 家长</option><option value="child">👶 孩子</option></select>
+            </div>
+            <div id="reg-parent-fields">
+              <div class="field"><label>孩子姓名</label><input type="text" id="reg-child-name" placeholder="关联的孩子姓名"></div>
+              <div class="field">
+                <label>关系</label>
+                <select id="reg-relation">
+                  <option value="father">爸爸</option><option value="mother">妈妈</option>
+                  <option value="grandpa">爷爷</option><option value="grandma">奶奶</option>
+                  <option value="guardian">监护人</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label>联系电话</label><input type="text" id="reg-phone" placeholder="手机号"></div>
+            <div class="field">
+              <label>录入类型 *</label>
+              <select id="reg-temp" onchange="toggleExpire()">
+                <option value="0">🟢 永久录入</option>
+                <option value="1">🟡 临时录入（预约接送）</option>
+              </select>
+            </div>
+            <div class="field hidden" id="reg-expire-field">
+              <label>有效期（分钟）</label>
+              <input type="number" id="reg-expire-minutes" value="20" min="1" max="1440">
+            </div>
+            <div id="reg-photo-preview" style="display:none;margin-top:8px;">
+              <img id="reg-photo-img" style="max-width:200px;border-radius:10px;border:2px solid var(--warm-border);">
+            </div>
+            <button class="btn btn-success" onclick="doRegister()" style="width:100%;">✅ 注册人脸</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 人脸库管理页 ============ -->
+  <div id="page-faces" class="page">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <h3 style="margin:0;">👥 注册人脸库</h3>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="face-filter" onchange="loadFaces()" class="field" style="padding:8px 12px;border-radius:10px;border:1.5px solid var(--warm-border);">
+            <option value="">全部</option><option value="child">仅孩子</option><option value="parent">仅家长</option>
+          </select>
+          <button class="btn btn-outline" onclick="loadFaces()">🔄 刷新</button>
+          <button class="btn btn-outline" onclick="doCleanup()">🧹 清理过期</button>
+        </div>
+      </div>
+    </div>
+    <div class="face-grid" id="face-grid">
+      <div class="empty" style="grid-column:1/-1;">加载中...</div>
+    </div>
+  </div>
+
+  <!-- ============ 接送流程页 ============ -->
+  <div id="page-flow" class="page">
+    <div class="card" id="flow-alert-area"></div>
+    <div class="row">
+      <div class="col-2">
+        <div class="card" style="border-left:4px solid var(--blue);">
+          <h3>step1️⃣ 孩子刷脸签到</h3>
+          <div class="camera-container" style="max-width:400px;" id="flow-child-camera-box">
+            <video id="flow-child-video" autoplay playsinline muted></video>
+          </div>
+          <div class="camera-controls">
+            <button class="btn btn-primary" id="btn-flow-child" onclick="toggleFlowChildCamera()">📷 开启孩子摄像头</button>
+            <button class="btn btn-success" id="btn-child-check" onclick="flowChildCheck()" disabled>👶 孩子签到</button>
+          </div>
+          <div class="capture-preview" id="flow-child-preview"><img id="flow-child-preview-img"></div>
+        </div>
+      </div>
+      <div class="col-2">
+        <div class="card" style="border-left:4px solid var(--green);">
+          <h3>step2️⃣ 家长刷脸接走</h3>
+          <div class="camera-container" style="max-width:400px;" id="flow-parent-camera-box">
+            <video id="flow-parent-video" autoplay playsinline muted></video>
+          </div>
+          <div class="camera-controls">
+            <button class="btn btn-primary" id="btn-flow-parent" onclick="toggleFlowParentCamera()">📷 开启家长摄像头</button>
+            <button class="btn btn-success" id="btn-parent-check" onclick="flowParentCheck()" disabled>👨‍👩‍👧 家长接走</button>
+          </div>
+          <div class="capture-preview" id="flow-parent-preview"><img id="flow-parent-preview-img"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📋 当前接送状态</h3>
+      <div id="flow-waiting-list"><div class="empty">暂无等待接送的孩子</div></div>
+    </div>
+  </div>
+
+  <!-- ============ 识别日志页 ============ -->
+  <div id="page-logs" class="page">
+    <div class="card">
+      <h3>📋 人脸识别日志</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>时间</th><th>人员ID</th><th>姓名</th><th>类型</th><th>置信度</th><th>状态</th></tr></thead>
+          <tbody id="logs-table"><tr><td colspan="6" class="empty">加载中...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Status bar -->
+<div class="status-bar">
+  <span><span class="status-dot green" id="status-ws-dot"></span> 硬件: <span id="status-ws">连接中...</span></span>
+  <span><span class="status-dot green"></span> Python: <span id="status-python">检查中...</span> (9092)</span>
+  <span><span class="status-dot green"></span> Java: <span id="status-java">检查中...</span> (9091)</span>
+  <span>引擎: <span id="status-engine">--</span></span>
+  <span>人脸库: <span id="status-face-count">--</span> 人</span>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== 全局状态 ====================
+const PY_URL = 'http://localhost:9092';
+const JAVA_URL = 'http://localhost:9091/pickup';
+const WS_URL = 'ws://localhost:9091/ws/ir';
+let cameraStream = null, regCameraStream = null;
+let flowChildStream = null, flowParentStream = null;
+let wsClient = null;
+
+// ==================== WebSocket 硬件触发监听 ====================
+function connectWebSocket() {
+  try {
+    wsClient = new WebSocket(WS_URL);
+    wsClient.onopen = () => {
+      console.log('[WS] 已连接硬件消息通道');
+      $('#status-ws').textContent = '已连接';
+      $('#status-ws-dot').className = 'status-dot green';
+    };
+    wsClient.onmessage = (evt) => {
+      try {
+        const msg = JSON.parse(evt.data);
+        console.log('[WS] 收到:', msg.type, msg);
+
+        switch (msg.type) {
+          case 'pickup_face_trigger':
+            // 硬件红外触发 → 自动开启浏览器摄像头 → 定时抓拍识别
+            toast('🔔 闸机感应到人员！自动开启摄像头...', 'success');
+            updateSessionPanel(msg);
+            // 自动切换到实时识别页
+            $$('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('[data-page="page-camera"]').classList.add('active');
+            $$('.page').forEach(p => p.classList.remove('active'));
+            $('#page-camera').classList.add('active');
+            // 自动开启摄像头 + 启动定时抓拍
+            startAutoCapture();
+            break;
+
+          case 'camera_started':
+            toast('📷 ' + (msg.message || '摄像头已自动开启'), 'success');
+            break;
+
+          case 'session_child_detected':
+            toast('👶 ' + msg.message, 'success');
+            updateSessionPanel(msg);
+            break;
+
+          case 'session_parent_detected':
+            toast('👨 ' + msg.message, 'success');
+            updateSessionPanel(msg);
+            break;
+
+          case 'session_pairing':
+            toast('🔍 ' + msg.message, 'warning');
+            updateSessionPanel(msg);
+            break;
+
+          case 'session_pass':
+            // 安全检测通过！停止自动抓拍
+            toast('✅ 安全检测通过！', 'success');
+            updateSessionPanel(msg);
+            showPassBanner(msg);
+            stopAutoCapture();
+            break;
+
+          case 'session_fail':
+            toast('⚠️ ' + (msg.message || '配对失败'), 'error');
+            updateSessionPanel(msg);
+            break;
+
+          case 'session_timeout':
+            toast('⏰ ' + (msg.message || '配对窗口已过期'), 'warning');
+            updateSessionPanel(msg);
+            stopAutoCapture();
+            break;
+
+          case 'session_error':
+            toast('❌ ' + (msg.message || '系统错误'), 'error');
+            break;
+
+          case 'pickup_dual_verified':
+            toast('✅ 安全检测通过！' + (msg.parentName||'') + ' 接走 ' + (msg.childName||''), 'success');
+            updateSessionPanel(msg);
+            break;
+
+          case 'pickup_stranded':
+            toast('🚨 滞留告警: ' + (msg.childName||'') + ' 未被接走', 'error');
+            break;
+
+          case 'infrared_trigger':
+            toast('🟢 ' + (msg.message || '红外传感器触发'), 'success');
+            break;
+
+          default:
+            console.log('[WS] 未处理的消息类型:', msg.type);
+        }
+      } catch(e) { console.error('[WS] 消息解析失败:', e); }
+    };
+    wsClient.onclose = () => {
+      $('#status-ws').textContent = '断开';
+      $('#status-ws-dot').className = 'status-dot red';
+      // 5秒后重连
+      setTimeout(connectWebSocket, 5000);
+    };
+    wsClient.onerror = () => { /* onclose 会处理 */ };
+  } catch(e) { console.error('[WS] 连接失败:', e); }
+}
+connectWebSocket();
+
+// 会话面板更新
+let sessionTimerInterval = null;
+function updateSessionPanel(msg) {
+  const panel = $('#session-panel');
+  if (msg.sessionActive) {
+    panel.style.display = 'block';
+    const elapsed = msg.elapsedSeconds || 0;
+    const remaining = Math.max(0, 60 - elapsed);
+    $('#session-timer').textContent = remaining + 's';
+    if (remaining <= 15) {
+      $('#session-timer').style.color = '#E74C3C';
+    }
+    if (msg.childName) $('#session-child').textContent = msg.childName + ' (' + (msg.childId||'') + ')';
+    if (msg.parentName) $('#session-parent').textContent = msg.parentName;
+    if (msg.message) $('#session-status').textContent = msg.message;
+
+    // 启动前端倒计时
+    if (!sessionTimerInterval) {
+      let sec = elapsed;
+      sessionTimerInterval = setInterval(() => {
+        sec++;
+        const r = Math.max(0, 60 - sec);
+        $('#session-timer').textContent = r + 's';
+        if (r <= 15) $('#session-timer').style.color = '#E74C3C';
+        if (r <= 0) {
+          clearInterval(sessionTimerInterval);
+          sessionTimerInterval = null;
+          panel.style.display = 'none';
+        }
+      }, 1000);
+    }
+  } else {
+    panel.style.display = 'none';
+    if (sessionTimerInterval) {
+      clearInterval(sessionTimerInterval);
+      sessionTimerInterval = null;
+    }
+    $('#session-timer').style.color = '#FF8C42';
+    $('#session-child').textContent = '等待识别...';
+    $('#session-parent').textContent = '等待识别...';
+    $('#session-status').textContent = '红外已触发，请面向摄像头';
+  }
+}
+
+function showPassBanner(msg) {
+  const banner = $('#pass-banner');
+  banner.style.display = 'block';
+  $('#pass-detail').textContent = (msg.parentName||'家长') + ' 已接走 ' + (msg.childName||'孩子');
+  // 3秒后淡出
+  setTimeout(() => { banner.style.display = 'none'; }, 5000);
+}
+
+// ==================== 图片查看器 ====================
+function viewFace(url) {
+    let modal = document.getElementById('face-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'face-modal';
+        modal.innerHTML = `<div style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="this.parentNode.remove()">
+            <img src="" style="max-width:90vw;max-height:90vh;border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,0.5);">
+            <span style="position:absolute;top:20px;right:30px;color:#fff;font-size:32px;cursor:pointer;">✕</span>
+        </div>`;
+        document.body.appendChild(modal);
+    }
+    modal.querySelector('img').src = url;
+    modal.style.display = 'block';
+}
+
+// ==================== 工具函数 ====================
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const api = (url, opts) => fetch(url, opts).then(r => r.json()).catch(e => ({result:'error',msg:e.message}));
+function toast(msg, type) {
+  const el = $('#toast');
+  el.textContent = msg; el.className = 'toast ' + type;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.style.display = 'none', 3500);
+}
+
+// ==================== 导航 ====================
+$$('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    $$('.page').forEach(p => p.classList.remove('active'));
+    $(`#${btn.dataset.page}`).classList.add('active');
+    const loaders = {
+      'page-faces': loadFaces,
+      'page-flow': loadFlowStatus,
+      'page-logs': loadLogs
+    };
+    if (loaders[btn.dataset.page]) loaders[btn.dataset.page]();
+  });
+});
+
+// ==================== 状态栏 ====================
+async function updateStatus() {
+  try {
+    const s = await api('/pickup/faceStats');
+    $('#status-python').textContent = s.result === 'ok' ? '运行中' : '离线';
+    $('#status-engine').textContent = s.data ? (s.data.engine || 'Java') : '--';
+    $('#status-face-count').textContent = s.data ? (s.data.face_count || 0) : '--';
+  } catch(e) { $('#status-python').textContent = '离线'; }
+  try {
+    const j = await api(JAVA_URL + '/alertStatus');
+    $('#status-java').textContent = j.result === 'ok' ? '运行中' : '离线';
+  } catch(e) { $('#status-java').textContent = '离线'; }
+}
+setInterval(updateStatus, 10000); updateStatus();
+
+// ==================== 摄像头（流畅版——不做 canvas 叠加） ====================
+async function startCamera(videoEl) {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 480 }, height: { ideal: 360 }, facingMode: 'user' }
+    });
+    videoEl.srcObject = stream;
+    return stream;
+  } catch(e) {
+    toast('无法访问摄像头: ' + e.message, 'error');
+    return null;
+  }
+}
+function stopCamera(stream) {
+  if (stream) { stream.getTracks().forEach(t => t.stop()); }
+}
+
+// --- 抓帧（独立离屏 canvas，不阻塞 video） ---
+function captureFrameOffscreen(videoEl) {
+  if (!videoEl.videoWidth) return null;
+  const c = document.createElement('canvas');
+  c.width = videoEl.videoWidth; c.height = videoEl.videoHeight;
+  c.getContext('2d').drawImage(videoEl, 0, 0);
+  return c;
+}
+function canvasToBlob(canvas) {
+  return new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+}
+function showPreview(previewId, imgId, blob) {
+  const preview = $(previewId);
+  const img = $(imgId);
+  if (!preview || !img) return;
+  img.src = URL.createObjectURL(blob);
+  preview.style.display = 'block';
+}
+
+// --- 实时识别摄像头（开启后自动识别，每2秒刷新） ---
+let autoRefreshInterval = null;
+
+async function toggleCamera() {
+  if (cameraStream) {
+    // 关闭摄像头 → 停止自动识别
+    stopCamera(cameraStream); cameraStream = null;
+    if (autoRefreshInterval) { clearInterval(autoRefreshInterval); autoRefreshInterval = null; }
+    $('#btn-camera-start').textContent = '📷 开启摄像头';
+    $('#camera-label').textContent = '摄像头已关闭';
+    return;
+  }
+  cameraStream = await startCamera($('#camera-video'));
+  if (cameraStream) {
+    $('#btn-camera-start').textContent = '⏹ 关闭摄像头';
+    $('#camera-label').textContent = '自动识别中...';
+    // 立刻识别一次
+    captureRecognize();
+    // 每2秒自动刷新
+    autoRefreshInterval = setInterval(captureRecognize, 2000);
+  }
+}
+
+// --- 注册摄像头 ---
+async function toggleRegCamera() {
+  if (regCameraStream) {
+    stopCamera(regCameraStream); regCameraStream = null;
+    $('#btn-reg-camera').textContent = '📷 开启注册摄像头';
+    $('#btn-capture').disabled = true;
+    return;
+  }
+  regCameraStream = await startCamera($('#reg-camera-video'));
+  if (regCameraStream) {
+    $('#btn-reg-camera').textContent = '⏹ 关闭注册摄像头';
+    $('#btn-capture').disabled = false;
+    uploadExisting = null;
+  }
+}
+
+// --- 接送流程摄像头 ---
+async function toggleFlowChildCamera() {
+  if (flowChildStream) {
+    stopCamera(flowChildStream); flowChildStream = null;
+    $('#btn-flow-child').textContent = '📷 开启孩子摄像头';
+    $('#btn-child-check').disabled = true;
+    return;
+  }
+  flowChildStream = await startCamera($('#flow-child-video'));
+  if (flowChildStream) {
+    $('#btn-flow-child').textContent = '⏹ 关闭';
+    $('#btn-child-check').disabled = false;
+  }
+}
+async function toggleFlowParentCamera() {
+  if (flowParentStream) {
+    stopCamera(flowParentStream); flowParentStream = null;
+    $('#btn-flow-parent').textContent = '📷 开启家长摄像头';
+    $('#btn-parent-check').disabled = true;
+    return;
+  }
+  flowParentStream = await startCamera($('#flow-parent-video'));
+  if (flowParentStream) {
+    $('#btn-flow-parent').textContent = '⏹ 关闭';
+    $('#btn-parent-check').disabled = false;
+  }
+}
+
+// ==================== 实时识别（全自动，每2秒触发，调用 Python 人脸引擎） ====================
+async function captureRecognize() {
+  const video = $('#camera-video');
+  if (!video.videoWidth) return;
+
+  $('#camera-label').textContent = '自动识别中...';
+
+  const canvas = captureFrameOffscreen(video);
+  if (!canvas) {
+    $('#camera-label').textContent = '自动识别中...';
+    return;
+  }
+
+  const blob = await canvasToBlob(canvas);
+  showPreview('#camera-preview', '#camera-preview-img', blob);
+
+  const form = new FormData();
+  form.append('image', blob, 'capture.jpg');
+
+  // 直接调用 Python 9092 人脸识别引擎
+  const res = await api(PY_URL + '/api/face/recognize', {method:'POST', body:form});
+  renderRecognitionResult(res);
+  updateStats();
+
+  $('#camera-label').textContent = '自动识别中...';
+}
+
+function renderRecognitionResult(res) {
+	  const container = $('#recognize-result');
+	  if (res.result !== 'ok' || !res.data || res.data.length === 0) {
+	    container.innerHTML = '<div class="empty">未检测到人脸</div>';
+	    return;
+	  }
+
+	  // 检查是否有双人配对结果
+	  const dualResult = res.data.find(r => r.java_response && r.java_response.result === 'ok' && r.java_response.relationType);
+	  const pairFailed = res.data.find(r => r.java_response && r.java_response.result === 'warning' && r.java_response.msg && r.java_response.msg.indexOf('配对失败') >= 0);
+
+	  let pairBanner = '';
+	  if (dualResult) {
+	    const jr = dualResult.java_response;
+	    pairBanner = '<div class="result-card known" style="border:3px solid #5CB85C; background:#e8fbe8; margin-bottom:16px; animation:pulse 1.5s ease-in-out infinite;"><div class="avatar" style="font-size:48px;">✅</div><div class="result-info"><div class="name" style="font-size:22px; color:#2d8a2d;">安全检测通过！</div><div class="detail" style="font-size:15px; font-weight:600;">👨 ' + jr.parentName + '(' + jr.relationType + ') 接走 👶 ' + jr.childName + '</div><div class="confidence">配对验证成功 — 亲子关系已确认</div></div></div>';
+	  } else if (pairFailed) {
+	    const jr = pairFailed.java_response;
+	    pairBanner = '<div class="result-card unknown" style="border:3px solid #E74C3C; background:#fff0f0; margin-bottom:16px;"><div class="avatar" style="font-size:48px;">⚠️</div><div class="result-info"><div class="name" style="font-size:20px; color:#C0392B;">配对失败</div><div class="detail" style="font-size:14px;">' + jr.msg + '</div></div></div>';
+	  }
+
+	  // 仅渲染当前帧中检测到的每个人脸（每次完全替换，不累积历史）
+	  container.innerHTML = pairBanner + res.data.map(r => {
+	    const isStranger = r.is_stranger;
+	    const cls = isStranger ? 'unknown' : 'known';
+	    const icon = isStranger ? '❓' : (r.person_type === 'child' ? '👶' : '👨');
+	    const typeTag = isStranger ? '<span class="tag tag-stranded">陌生人</span>'
+	      : (r.person_type === 'child' ? '<span class="tag tag-child">孩子</span>' : '<span class="tag tag-parent">家长</span>');
+	    return '<div class="result-card ' + cls + '" style="margin-bottom:12px;"><div class="avatar">' + icon + '</div><div class="result-info"><div class="name">' + (r.name||'陌生人') + ' ' + typeTag + '</div><div class="confidence">置信度: ' + ((r.confidence||0)*100).toFixed(1) + '%</div></div></div>';
+	  }).join('');
+	}
+
+// ==================== 自动抓拍循环（硬件触发后） ====================
+let autoCaptureInterval = null;
+let autoCaptureStartTime = 0;
+const AUTO_CAPTURE_DURATION = 60; // 60秒
+
+async function startAutoCapture() {
+  // 先停止之前的循环
+  stopAutoCapture();
+
+  // 自动开启摄像头
+  if (!cameraStream) {
+    cameraStream = await startCamera($('#camera-video'));
+    if (!cameraStream) {
+      toast('⚠️ 摄像头开启失败，请手动点击开启', 'error');
+      return;
+    }
+    $('#btn-camera-start').textContent = '⏹ 关闭摄像头';
+    $('#camera-label').textContent = '自动识别中...';
+  }
+
+  autoCaptureStartTime = Date.now();
+  toast('📷 自动识别已启动，每2秒抓拍一次（共60秒）', 'success');
+
+  // 立即抓拍一次
+  captureRecognize();
+
+  // 每2秒自动抓拍
+  autoCaptureInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - autoCaptureStartTime) / 1000);
+    if (elapsed >= AUTO_CAPTURE_DURATION) {
+      stopAutoCapture();
+      toast('⏰ 60秒自动识别窗口已结束', 'warning');
+      return;
+    }
+    captureRecognize();
+  }, 2000);
+}
+
+function stopAutoCapture() {
+  if (autoCaptureInterval) {
+    clearInterval(autoCaptureInterval);
+    autoCaptureInterval = null;
+  }
+  autoCaptureStartTime = 0;
+  if (cameraStream) {
+    stopCamera(cameraStream);
+    cameraStream = null;
+    $('#btn-camera-start').textContent = '📷 开启摄像头';
+    $('#camera-label').textContent = '点击"开启摄像头"';
+  }
+}
+
+// ==================== 人脸注册 ====================
+let uploadExisting = null;
+
+function toggleExpire() {
+  $('#reg-expire-field').classList.toggle('hidden', $('#reg-temp').value === '0');
+}
+$('#reg-type').addEventListener('change', function() {
+  $('#reg-parent-fields').style.display = this.value === 'parent' ? 'block' : 'none';
+});
+
+async function captureRegPhoto() {
+  const video = $('#reg-camera-video');
+  if (!video.videoWidth) return toast('请先开启摄像头', 'warning');
+  const canvas = captureFrameOffscreen(video);
+  if (!canvas) return;
+  const blob = await canvasToBlob(canvas);
+  uploadExisting = blob;
+  showPreview('#reg-preview', '#reg-preview-img', blob);
+  toast('拍照成功！请填写信息后点击注册', 'success');
+}
+
+async function doRegister() {
+  const personId = $('#reg-type').value === 'child' ? 'C_' : 'P_' + Date.now();
+  const name = $('#reg-name').value.trim();
+  const type = $('#reg-type').value;
+  const isTemp = $('#reg-temp').value === '1';
+  const expireMin = parseInt($('#reg-expire-minutes').value) || 20;
+
+  if (!name) return toast('请填写姓名', 'warning');
+
+  let imageBlob = uploadExisting;
+  if (!imageBlob) {
+    const video = $('#reg-camera-video');
+    if (video.videoWidth) {
+      const canvas = captureFrameOffscreen(video);
+      if (canvas) imageBlob = await canvasToBlob(canvas);
+    }
+  }
+  if (!imageBlob) return toast('请先拍照或上传照片', 'warning');
+
+  const form = new FormData();
+  form.append('image', imageBlob, 'register.jpg');
+  form.append('person_id', personId);
+  form.append('person_name', name);
+  form.append('person_type', type);
+  form.append('child_name', $('#reg-child-name').value.trim());
+  form.append('relation', $('#reg-relation').value);
+  form.append('phone', $('#reg-phone').value.trim());
+  if (isTemp) form.append('expire_minutes', String(expireMin));
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '注册中...';
+
+  const res = await api('/pickup/faceRegister', {method:'POST', body:form});
+  btn.disabled = false;
+  btn.textContent = '✅ 注册人脸';
+
+  if (res.result === 'ok') {
+    // 同步注册到 Python 人脸识别引擎
+    const pyForm = new FormData();
+    pyForm.append('image', imageBlob, 'register.jpg');
+    pyForm.append('person_id', personId);
+    pyForm.append('person_name', name);
+    pyForm.append('person_type', type);
+    if (isTemp) pyForm.append('expire_minutes', String(expireMin));
+    const pyRes = await api(PY_URL + '/api/face/register', {method:'POST', body:pyForm});
+    if (pyRes.result === 'ok') {
+      toast(`✅ ${name} 注册成功！(Java+Python)`, 'success');
+    } else {
+      toast(`⚠️ Java注册成功，但Python引擎同步失败: ${pyRes.msg}`, 'warning');
+    }
+    $('#reg-name').value = '';
+    $('#reg-child-name').value = ''; $('#reg-phone').value = '';
+    $('#reg-preview').style.display = 'none';
+    uploadExisting = null;
+    updateStats();
+  } else {
+    toast(`❌ ${res.msg}`, 'error');
+  }
+}
+
+// ==================== 人脸库管理 ====================
+async function loadFaces() {
+  const filter = $('#face-filter').value;
+  const url = filter ? `/pickup/faceList?type=${filter}` : `/pickup/faceList`;
+  const res = await api(url);
+  const grid = $('#face-grid');
+  if (res.result !== 'ok' || !res.data || res.data.length === 0) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">暂无注册人脸</div>';
+    return;
+  }
+  grid.innerHTML = res.data.map(f => {
+    const imgUrl = f.snapshot_path ? f.snapshot_path : '';
+    const typeTag = f.person_type === 'child'
+      ? '<span class="tag tag-child">👶 孩子</span>'
+      : '<span class="tag tag-parent">👨 家长</span>';
+    const tempTag = f.is_temporary
+      ? '<span class="tag tag-temp">⏰ 临时</span>'
+      : '<span class="tag tag-perm">♾ 永久</span>';
+    return `
+      <div class="face-card" id="face-${f.id}">
+        ${imgUrl ? `<img src="${imgUrl}" onclick="viewFace('${imgUrl}')" style="cursor:pointer;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22160%22><rect fill=%22%23f0e6da%22 width=%22200%22 height=%22160%22/><text x=%22100%22 y=%2285%22 text-anchor=%22middle%22 fill=%22%238b7355%22 font-size=%2240%22>👤</text></svg>'" title="点击查看大图">` : '<div style="height:160px;background:#f0e6da;display:flex;align-items:center;justify-content:center;font-size:48px;">👤</div>'}
+        <div class="info">
+          <div class="fc-name">${f.person_name} ${typeTag} ${tempTag}</div>
+          <div class="fc-meta">ID: ${f.person_id} | ${f.expire_info}</div>
+          ${f.child_name ? `<div class="fc-meta">孩子: ${f.child_name} | ${f.relation||''}</div>` : ''}
+          <div class="fc-actions">
+            <button class="btn btn-outline" style="padding:4px 12px;font-size:12px;" onclick="deleteFace(${f.id},'${f.person_name}','${f.person_id}')">🗑 删除</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function deleteFace(id, name, personId) {
+  if (!confirm(`确定删除 ${name} 的人脸记录？`)) return;
+  const res = await api(`/pickup/faceDelete?id=${id}`, {method:'DELETE'});
+  if (res.result === 'ok') {
+    // 同步删除 Python face_records 中的对应记录
+    try {
+      const pyList = await api(PY_URL + '/api/face/list');
+      if (pyList.result === 'ok' && pyList.data) {
+        const match = pyList.data.find(f => f.person_id === personId);
+        if (match) {
+          await api(PY_URL + '/api/face/' + match.id, {method:'DELETE'});
+        }
+      }
+    } catch(e) { console.log('Python同步删除失败:', e); }
+    toast(`已删除 ${name}`, 'success');
+    loadFaces();
+    updateStats();
+  } else {
+    toast(`删除失败: ${res.msg}`, 'error');
+  }
+}
+
+async function doCleanup() {
+  const res = await api('/pickup/faceCleanup', {method:'POST'});
+  toast(res.msg, 'success');
+  loadFaces();
+}
+
+// ==================== 接送流程 ====================
+async function flowChildCheck() {
+  const video = $('#flow-child-video');
+  if (!video.videoWidth) return toast('请先开启摄像头', 'warning');
+  const canvas = captureFrameOffscreen(video);
+  if (!canvas) return;
+  const blob = await canvasToBlob(canvas);
+  showPreview('#flow-child-preview', '#flow-child-preview-img', blob);
+
+  const form = new FormData();
+  form.append('image', blob, 'child.jpg');
+
+  const res = await api('/pickup/faceRecognize', {method:'POST', body:form});
+  if (res.result === 'ok' && res.data.length > 0) {
+    const r = res.data[0];
+    if (!r.is_stranger) {
+      toast(`✅ 孩子 ${r.name} 签到成功！等待家长接送`, 'success');
+    } else {
+      toast(`🚨 检测到陌生人！已触发告警`, 'error');
+    }
+  } else {
+    toast('未检测到人脸', 'warning');
+  }
+  loadFlowStatus();
+}
+
+async function flowParentCheck() {
+  const video = $('#flow-parent-video');
+  if (!video.videoWidth) return toast('请先开启摄像头', 'warning');
+  const canvas = captureFrameOffscreen(video);
+  if (!canvas) return;
+  const blob = await canvasToBlob(canvas);
+  showPreview('#flow-parent-preview', '#flow-parent-preview-img', blob);
+
+  const form = new FormData();
+  form.append('image', blob, 'parent.jpg');
+
+  const res = await api(PY_URL + '/api/face/recognize', {method:'POST', body:form});
+  if (res.result === 'ok' && res.data.length > 0) {
+    const r = res.data[0];
+    const jr = r.java_response || {};
+    if (jr.result === 'ok') {
+      toast(`✅ 双重验证成功！${r.name} 已接走 ${jr.childName}`, 'success');
+    } else if (jr.result === 'warning') {
+      toast(`⚠️ ${jr.msg}`, 'warning');
+    } else {
+      toast(`🚨 告警: ${jr.alertType||'未授权'}`, 'error');
+    }
+  } else {
+    toast('未检测到人脸', 'warning');
+  }
+  loadFlowStatus();
+}
+
+async function loadFlowStatus() {
+  const [w, r] = await Promise.all([
+    api(JAVA_URL + '/waitingChildren'),
+    api(JAVA_URL + '/todayRecords')
+  ]);
+
+  // 统计
+  let waiting = 0, completed = 0, stranded = 0;
+  if (w.result === 'ok' && w.data) waiting = w.data.length;
+  if (r.result === 'ok' && r.data) {
+    r.data.forEach(rec => {
+      if (rec.status === 'completed') completed++;
+      if (rec.status === 'stranded') stranded++;
+    });
+  }
+  $('#st-waiting').textContent = waiting;
+  $('#st-completed').textContent = completed;
+  $('#st-stranded').textContent = stranded;
+
+  // 等待列表
+  if (w.result === 'ok' && w.data && w.data.length > 0) {
+    $('#flow-waiting-list').innerHTML = `
+      <table><thead><tr><th>孩子</th><th>到校时间</th><th>等待时长</th><th>状态</th></tr></thead>
+      <tbody>${w.data.map(c => {
+        const t = c.pickup_time ? new Date(c.pickup_time) : null;
+        const min = t ? Math.floor((Date.now()-t.getTime())/60000) : 0;
+        const tag = c.status === 'stranded' ? '<span class="tag tag-stranded">🚨 已滞留</span>' : '<span class="tag tag-waiting">⏳ 等待中</span>';
+        return `<tr><td style="font-weight:600;">${c.child_name||'--'} (${c.child_id||''})</td><td>${c.pickup_time||'--'}</td><td>${min}分钟</td><td>${tag}</td></tr>`;
+      }).join('')}</tbody></table>`;
+  } else {
+    $('#flow-waiting-list').innerHTML = '<div class="empty">暂无等待接送的孩子</div>';
+  }
+
+  // 滞留告警
+  if (w.result === 'ok' && w.data) {
+    const strandedList = w.data.filter(c => c.status === 'stranded');
+    if (strandedList.length > 0) {
+      $('#flow-alert-area').innerHTML = strandedList.map(s => `
+        <div class="alert-box">
+          <div class="icon">🚨</div>
+          <div><strong>滞留告警</strong>: ${s.child_name} (${s.child_id}) — 已到校${Math.floor((Date.now()-new Date(s.pickup_time).getTime())/60000)}分钟未被接走</div>
+        </div>`).join('');
+    } else {
+      $('#flow-alert-area').innerHTML = '';
+    }
+  }
+}
+
+async function updateStats() {
+  try {
+    const s = await api('/pickup/faceStats');
+    if (s.data) $('#st-faces').textContent = s.data.face_count;
+  } catch(e) {}
+}
+
+// ==================== 识别日志 ====================
+async function loadLogs() {
+  const res = await api('/pickup/faceLogs?limit=50');
+  const tbody = $('#logs-table');
+  if (res.result === 'ok' && res.data && res.data.length > 0) {
+    tbody.innerHTML = res.data.map(l => `
+      <tr>
+        <td>${l.detect_time||'--'}</td>
+        <td>${l.person_id||'--'}</td>
+        <td style="font-weight:600;">${l.person_name||'--'}</td>
+        <td>${l.person_type === 'child' ? '👶 孩子' : l.person_type === 'parent' ? '👨 家长' : '❓ 未知'}</td>
+        <td>${l.confidence ? (l.confidence*100).toFixed(1)+'%' : '--'}</td>
+        <td>${l.status === 'detected' ? '✅ 已识别' : l.status === 'rejected' ? '❌ 已拒绝' : l.status||'--'}</td>
+      </tr>`).join('');
+  } else {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">暂无识别日志</td></tr>';
+  }
+}
+
+// ==================== 初始化 ====================
+updateStats();
+loadFlowStatus();
+</script>
+</body>
+</html>

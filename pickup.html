@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧接送安全系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ananbao3d.css">
+    <style>
+        :root {
+            --pickup-warm:     #FF8C42;
+            --pickup-soft:     #FFFAF5;
+            --pickup-pink:     #FFE4D0;
+            --pickup-mint:     #E8F8F0;
+            --pickup-blue:     #E8F4FD;
+            --pickup-purple:   #F3E8FD;
+            --pickup-card-bg:  #FFFFFF;
+            --pickup-border:   #F0E6DA;
+            --pickup-text:     #4A3728;
+            --pickup-text-dim: #8B7355;
+            --pickup-shadow:   0 2px 16px rgba(139,115,85,0.06);
+        }
+        #pickup-page .header {
+            background: linear-gradient(135deg, #FF8C42 0%, #FFAA6E 40%, #FFC896 100%);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(255,140,66,0.25);
+        }
+        #pickup-page .header h1 { color: #fff; font-weight: 700; }
+        #pickup-page .user-info { color: rgba(255,255,255,0.9); }
+        #pickup-page .btn-small { border-color: rgba(255,255,255,0.5); }
+        #pickup-nav {
+            display: flex;
+            gap: 2px;
+            background: #fff;
+            padding: 6px 28px;
+            border-bottom: 1px solid var(--pickup-border);
+            flex-wrap: wrap;
+            box-shadow: 0 2px 12px rgba(139,115,85,0.04);
+        }
+        #pickup-nav .nav-btn {
+            border: none;
+            background: transparent;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--pickup-text-dim);
+            transition: all 0.2s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        #pickup-nav .nav-btn:hover {
+            background: #FFF8F2;
+            color: var(--pickup-warm);
+        }
+        #pickup-nav .nav-btn.active {
+            background: var(--pickup-warm);
+            color: #fff;
+        }
+        #pickup-page .main-content {
+            padding: 24px 28px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .pickup-stat-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 900px) { .pickup-stat-row { grid-template-columns: repeat(2, 1fr); } }
+        .pickup-stat {
+            background: #fff;
+            border-radius: 14px;
+            padding: 22px 24px;
+            box-shadow: var(--pickup-shadow);
+            border: 1px solid var(--pickup-border);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.2s;
+        }
+        .pickup-stat:hover { transform: translateY(-2px); }
+        .pickup-stat-icon {
+            width: 52px; height: 52px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+        .pickup-stat-icon.waiting   { background: #FFF0E5; }
+        .pickup-stat-icon.completed { background: #E8F8F0; }
+        .pickup-stat-icon.stranded  { background: #FFEAEA; }
+        .pickup-stat-icon.blacklist { background: #F3E8FD; }
+        .pickup-stat-num  { font-size: 32px; font-weight: 800; color: var(--pickup-text); }
+        .pickup-stat-label { font-size: 13px; color: var(--pickup-text-dim); margin-top: 2px; }
+        .pickup-stat-num.red { color: #E74C3C; }
+        .pickup-action-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: var(--pickup-shadow);
+            border: 1px solid var(--pickup-border);
+            margin-bottom: 20px;
+        }
+        .pickup-action-card h3 {
+            font-size: 16px;
+            color: var(--pickup-text);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pickup-action-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .pickup-action-row .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 140px;
+            flex: 1;
+        }
+        .pickup-action-row label {
+            font-size: 12px;
+            color: var(--pickup-text-dim);
+            font-weight: 600;
+        }
+        .pickup-input {
+            padding: 10px 14px;
+            border: 1.5px solid var(--pickup-border);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            background: #FFFAF5;
+            transition: border-color 0.2s;
+            color: var(--pickup-text);
+        }
+        .pickup-input:focus {
+            outline: none;
+            border-color: var(--pickup-warm);
+            background: #fff;
+        }
+        .pickup-select {
+            padding: 10px 14px;
+            border: 1.5px solid var(--pickup-border);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            background: #FFFAF5;
+            cursor: pointer;
+            color: var(--pickup-text);
+        }
+        .pickup-select:focus { outline: none; border-color: var(--pickup-warm); }
+        .btn-pickup {
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-family: inherit;
+            white-space: nowrap;
+            height: 42px;
+        }
+        .btn-pickup.primary {
+            background: linear-gradient(135deg, #FF8C42, #FFAA6E);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(255,140,66,0.3);
+        }
+        .btn-pickup.primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,140,66,0.4); }
+        .btn-pickup.success { background: #5CB85C; color: #fff; }
+        .btn-pickup.success:hover { background: #4CA84C; }
+        .btn-pickup.warning { background: #F0AD4E; color: #fff; }
+        .btn-pickup.warning:hover { background: #E0A03E; }
+        .btn-pickup.danger { background: #E74C3C; color: #fff; }
+        .btn-pickup.danger:hover { background: #D73C2C; }
+        .btn-pickup.outline {
+            background: #fff;
+            border: 2px solid var(--pickup-border);
+            color: var(--pickup-text-dim);
+        }
+        .btn-pickup.outline:hover { border-color: var(--pickup-warm); color: var(--pickup-warm); }
+        #pickup-page .data-table th {
+            background: #FFFAF5;
+            color: var(--pickup-text-dim);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+        #pickup-page .data-table tr:hover { background: #FFF8F2; }
+        .stranded-alert-box {
+            border: 2px solid #E74C3C;
+            background: #FFF5F5;
+            border-radius: 14px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            animation: alertPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes alertPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(231,76,60,0.3); }
+            50%      { box-shadow: 0 0 0 12px rgba(231,76,60,0); }
+        }
+        .stranded-alert-box .alert-emoji { font-size: 40px; }
+        .stranded-alert-box .alert-text { flex: 1; }
+        .stranded-alert-box .alert-title { font-size: 18px; font-weight: 800; color: #E74C3C; }
+        .stranded-alert-box .alert-detail { font-size: 14px; color: #666; margin-top: 4px; }
+        .pickup-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #fff;
+            animation: toastSlide 0.3s ease;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+        }
+        @keyframes toastSlide {
+            from { transform: translateX(120%); opacity: 0; }
+            to   { transform: translateX(0);    opacity: 1; }
+        }
+        .pickup-toast.success { background: #5CB85C; }
+        .pickup-toast.error   { background: #E74C3C; }
+        .pickup-toast.warning { background: #F0AD4E; }
+        .loading-spinner {
+            display: inline-block;
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .empty-tip {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--pickup-text-dim);
+            font-size: 15px;
+        }
+        .tag-waiting   { background: #FFF0E5; color: #E67A35; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+        .tag-completed { background: #E8F8F0; color: #3C8A3C; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+        .tag-stranded  { background: #FFEAEA; color: #C0392B; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+        .tag-blacklist { background: #F3E8FD; color: #7C3AED; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+        @media (max-width: 768px) {
+            #pickup-nav { padding: 6px 12px; }
+            #pickup-nav .nav-btn { padding: 8px 14px; font-size: 13px; }
+            .pickup-action-row { flex-direction: column; }
+            .pickup-action-row .field-group { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="pickup-page" class="page">
+    <div class="header">
+        <h1>🏫 智慧接送安全系统</h1>
+        <div class="user-info">
+            <span class="role-badge guard-badge">接送管理</span>
+            <a href="face-recognition.html" class="btn-small" style="text-decoration:none;background:rgba(255,255,255,0.2);">📸 人脸识别</a>
+        </div>
+    </div>
+
+    <div id="pickup-nav">
+        <button class="nav-btn active" data-target="page-pickup-overview">📊 接送总览</button>
+        <button class="nav-btn" data-target="page-pickup-parent">👨‍👩‍👧 家长接送</button>
+        <button class="nav-btn" data-target="page-pickup-records">📋 接送记录</button>
+        <button class="nav-btn" data-target="page-pickup-relations">⚙️ 关系管理</button>
+    </div>
+
+    <div class="main-content">
+
+        <div id="page-pickup-overview" class="content-page">
+            <div class="pickup-stat-row">
+                <div class="pickup-stat">
+                    <div class="pickup-stat-icon waiting">⏳</div>
+                    <div><div class="pickup-stat-num" id="ov-waiting">--</div><div class="pickup-stat-label">等待接送</div></div>
+                </div>
+                <div class="pickup-stat">
+                    <div class="pickup-stat-icon completed">✅</div>
+                    <div><div class="pickup-stat-num" id="ov-completed">--</div><div class="pickup-stat-label">安全接送</div></div>
+                </div>
+                <div class="pickup-stat">
+                    <div class="pickup-stat-icon stranded">🚨</div>
+                    <div><div class="pickup-stat-num red" id="ov-stranded">--</div><div class="pickup-stat-label">滞留告警</div></div>
+                </div>
+                <div class="pickup-stat">
+                    <div class="pickup-stat-icon blacklist">🛡️</div>
+                    <div><div class="pickup-stat-num" id="ov-blacklist">--</div><div class="pickup-stat-label">黑名单人数</div></div>
+                </div>
+            </div>
+            <div id="stranded-alert-area" style="margin-bottom:20px;"></div>
+            <div class="cards-row two-col">
+                <div class="card" style="background:#fff;border:1px solid var(--pickup-border);border-radius:14px;max-height:400px;overflow-y:auto;">
+                    <h3 style="color:var(--pickup-text);">⏳ 等待接送的孩子们</h3>
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead><tr><th>孩子ID</th><th>姓名</th><th>到校时间</th><th>等待时长</th></tr></thead>
+                            <tbody id="overview-waiting-list"><tr><td colspan="4" class="empty-tip">暂无等待中的孩子</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card" style="background:#fff;border:1px solid var(--pickup-border);border-radius:14px;max-height:400px;overflow-y:auto;">
+                    <h3 style="color:var(--pickup-text);">📋 今日最新接送</h3>
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead><tr><th>时间</th><th>孩子</th><th>家长</th><th>状态</th></tr></thead>
+                            <tbody id="overview-recent-list"><tr><td colspan="4" class="empty-tip">暂无接送记录</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-pickup-parent" class="content-page hidden">
+            <div class="pickup-action-card" style="border-left:4px solid #FF8C42;">
+                <h3>🔍 配对匹配（接送验证 + 陌生人检测）</h3>
+                <div class="pickup-action-row">
+                    <div class="field-group">
+                        <label>人员ID</label>
+                        <input type="text" class="pickup-input" id="unified-id" placeholder="如：家长ID 或 黑名单ID">
+                    </div>
+                    <div class="field-group">
+                        <label>姓名</label>
+                        <input type="text" class="pickup-input" id="unified-name" placeholder="如：张三爸爸">
+                    </div>
+                    <button class="btn-pickup primary" onclick="doUnifiedCheck()">🔍 匹配</button>
+                </div>
+            </div>
+            <div class="card" style="background:#fff;border:1px solid var(--pickup-border);border-radius:14px;max-height:300px;overflow-y:auto;">
+                <h3 style="color:var(--pickup-text);">🚫 黑名单人员列表</h3>
+                <div style="overflow-x:auto;">
+                    <table class="data-table">
+                        <thead><tr><th>人员ID</th><th>姓名</th><th>列入原因</th><th>添加时间</th><th>状态</th></tr></thead>
+                        <tbody id="blacklist-table"><tr><td colspan="5" class="empty-tip">暂无黑名单数据</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-pickup-records" class="content-page hidden">
+            <div class="card" style="background:#fff;border:1px solid var(--pickup-border);border-radius:14px;">
+                <div class="record-header">
+                    <h3 style="color:var(--pickup-text);">📋 今日接送记录</h3>
+                    <button class="btn-pickup outline" onclick="refreshTodayRecords()">🔄 刷新</button>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="data-table">
+                        <thead><tr><th>ID</th><th>时间</th><th>孩子ID</th><th>孩子姓名</th><th>家长ID</th><th>家长姓名</th><th>状态</th><th>备注</th></tr></thead>
+                        <tbody id="records-table"><tr><td colspan="8" class="empty-tip">暂无接送记录</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-pickup-relations" class="content-page hidden">
+            <div class="card" style="background:#fff;border:1px solid var(--pickup-border);border-radius:14px;">
+                <h3 style="color:var(--pickup-text);">👨‍👩‍👧‍👦 亲子关系表</h3>
+                <div style="overflow-x:auto;">
+                    <table class="data-table">
+                        <thead><tr><th>ID</th><th>家长ID</th><th>家长姓名</th><th>孩子ID</th><th>孩子姓名</th><th>关系</th><th>状态</th></tr></thead>
+                        <tbody id="relations-table"><tr><td colspan="7" class="empty-tip">暂无关系数据</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="pickup-toast" style="display:none;"></div>
+
+<script>
+(function() {
+    try {
+        var u = JSON.parse(localStorage.getItem('user'));
+    } catch(e) {}
+})();
+
+const API = (url, opts) => fetch(url, opts).then(r => r.json()).catch(e => ({ result:'error', msg: e.message }));
+
+function showToast(msg, type) {
+    const el = document.getElementById('pickup-toast');
+    el.textContent = msg;
+    el.className = 'pickup-toast ' + type;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', 3000);
+}
+
+document.querySelectorAll('#pickup-nav .nav-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#pickup-nav .nav-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const target = document.getElementById(this.dataset.target);
+        document.querySelectorAll('#pickup-page .content-page').forEach(p => p.classList.add('hidden'));
+        if (target) target.classList.remove('hidden');
+        const refreshers = {
+            'page-pickup-overview': refreshOverview,
+            'page-pickup-parent': refreshParentPage,
+            'page-pickup-records': refreshTodayRecords,
+            'page-pickup-relations': refreshRelations
+        };
+        const fn = refreshers[this.dataset.target];
+        if (fn) fn();
+    });
+});
+
+function refreshOverview() {
+    Promise.all([
+        API('/pickup/waitingChildren'),
+        API('/pickup/todayRecords'),
+        API('/pickup/blacklist')
+    ]).then(([w, r, b]) => {
+        const waiting = (w.result === 'ok' && w.data) ? w.data.length : 0;
+        document.getElementById('ov-waiting').textContent = waiting;
+        let completed = 0, stranded = 0;
+        if (r.result === 'ok' && r.data) {
+            r.data.forEach(rec => {
+                if (rec.status === 'completed') completed++;
+                if (rec.status === 'stranded') stranded++;
+            });
+        }
+        document.getElementById('ov-completed').textContent = completed;
+        document.getElementById('ov-stranded').textContent = stranded;
+        const blCount = (b.result === 'ok' && b.data) ? b.data.filter(e => e.is_active == 1 || e.is_active == null).length : 0;
+        document.getElementById('ov-blacklist').textContent = blCount;
+        renderWaitingList('overview-waiting-list', w, true);
+        const recentBody = document.getElementById('overview-recent-list');
+        if (r.result === 'ok' && r.data && r.data.length > 0) {
+            recentBody.innerHTML = r.data.slice(0, 5).map(rec => `
+                <tr>
+                    <td>${rec.pickup_time||'--'}</td>
+                    <td>${rec.child_name||'--'}</td>
+                    <td>${rec.parent_name||'--'}</td>
+                    <td>${statusTag(rec.status)}</td>
+                </tr>
+            `).join('');
+        } else {
+            recentBody.innerHTML = '<tr><td colspan="4" class="empty-tip">暂无接送记录</td></tr>';
+        }
+        renderStrandedAlert(w);
+    });
+}
+
+function renderStrandedAlert(w) {
+    const area = document.getElementById('stranded-alert-area');
+    if (w.result === 'ok' && w.data) {
+        const stranded = w.data.filter(c => c.status === 'stranded');
+        if (stranded.length > 0) {
+            area.innerHTML = stranded.map(s => `
+                <div class="stranded-alert-box" style="margin-bottom:12px;">
+                    <div class="alert-emoji">🚨</div>
+                    <div class="alert-text">
+                        <div class="alert-title">滞留告警：${s.child_name}（${s.child_id}）</div>
+                        <div class="alert-detail">到校时间：${s.pickup_time||'--'} | 至今未被接走</div>
+                    </div>
+                </div>
+            `).join('');
+            return;
+        }
+    }
+    area.innerHTML = '';
+}
+
+function refreshWaitingList() {
+    API('/pickup/waitingChildren').then(w => renderWaitingList('checkin-waiting-list', w, false));
+}
+
+function renderWaitingList(tableId, w, showStranded) {
+    const body = document.getElementById(tableId);
+    if (w.result === 'ok' && w.data && w.data.length > 0) {
+        const items = showStranded ? w.data : w.data.filter(c => c.status !== 'stranded');
+        if (items.length === 0) {
+            const cols = body.closest('table').querySelectorAll('th').length;
+            body.innerHTML = `<tr><td colspan="${cols}" class="empty-tip">暂无等待中的孩子</td></tr>`;
+            return;
+        }
+        body.innerHTML = items.map(c => {
+            const arrive = c.pickup_time ? new Date(c.pickup_time) : null;
+            const waitMin = arrive ? Math.floor((Date.now() - arrive.getTime()) / 60000) : 0;
+            const waitText = waitMin > 0 ? `${waitMin}分钟` : '刚刚';
+            return `
+                <tr>
+                    <td>${c.child_id||'--'}</td>
+                    <td style="font-weight:600;">${c.child_name||'--'}</td>
+                    <td>${c.pickup_time||'--'}</td>
+                    <td>${waitText}</td>
+                    ${tableId === 'checkin-waiting-list' ? `<td>${c.related_parents||'--'}</td>` : ''}
+                </tr>
+            `;
+        }).join('');
+    } else {
+        const cols = body.closest('table').querySelectorAll('th').length;
+        body.innerHTML = `<tr><td colspan="${cols}" class="empty-tip">暂无等待中的孩子</td></tr>`;
+    }
+}
+
+function refreshParentPage() {}
+
+function refreshBlacklist() {
+    API('/pickup/blacklist').then(r => {
+        const body = document.getElementById('blacklist-table');
+        if (r.result === 'ok' && r.data && r.data.length > 0) {
+            body.innerHTML = r.data.map(e => `
+                <tr>
+                    <td>${e.person_id||'--'}</td>
+                    <td style="font-weight:600;color:#E74C3C;">${e.person_name||'--'}</td>
+                    <td>${e.reason||'--'}</td>
+                    <td>${e.created_at||'--'}</td>
+                    <td>${(e.is_active == 1 || e.is_active == null) ? '<span class="tag-blacklist">生效中</span>' : '<span class="tag-completed">已解除</span>'}</td>
+                </tr>
+            `).join('');
+        } else {
+            body.innerHTML = '<tr><td colspan="5" class="empty-tip">暂无黑名单数据</td></tr>';
+        }
+    });
+}
+
+function refreshTodayRecords() {
+    API('/pickup/todayRecords').then(r => {
+        const body = document.getElementById('records-table');
+        if (r.result === 'ok' && r.data && r.data.length > 0) {
+            body.innerHTML = r.data.map(rec => `
+                <tr>
+                    <td>${rec.id||'--'}</td>
+                    <td>${rec.pickup_time||'--'}</td>
+                    <td>${rec.child_id||'--'}</td>
+                    <td style="font-weight:600;">${rec.child_name||'--'}</td>
+                    <td>${rec.parent_id||'--'}</td>
+                    <td>${rec.parent_name||'--'}</td>
+                    <td>${statusTag(rec.status)}</td>
+                    <td style="font-size:12px;color:var(--pickup-text-dim);">${rec.remark||'--'}</td>
+                </tr>
+            `).join('');
+        } else {
+            body.innerHTML = '<tr><td colspan="8" class="empty-tip">暂无接送记录</td></tr>';
+        }
+    });
+}
+
+function refreshRelations() {
+    API('/pickup/relations').then(r => renderRelations('relations-table', r, true));
+}
+
+function renderRelations(tableId, r, full) {
+    const body = document.getElementById(tableId);
+    if (r.result === 'ok' && r.data && r.data.length > 0) {
+        body.innerHTML = r.data.map(e => `
+            <tr>
+                ${full ? `<td>${e.id||'--'}</td>` : ''}
+                <td>${e.parent_id||'--'}</td>
+                <td style="font-weight:600;">${e.parent_name||'--'}</td>
+                <td>${e.child_id||'--'}</td>
+                <td style="font-weight:600;">${e.child_name||'--'}</td>
+                <td>${e.relation_type||'--'}</td>
+                ${full ? `<td>${(e.is_active == 1 || e.is_active == null) ? '<span class="tag-completed">有效</span>' : '<span class="tag-stranded">失效</span>'}</td>` : ''}
+            </tr>
+        `).join('');
+    } else {
+        const cols = body.closest('table').querySelectorAll('th').length;
+        body.innerHTML = `<tr><td colspan="${cols}" class="empty-tip">暂无关系数据</td></tr>`;
+    }
+}
+
+function statusTag(status) {
+    const map = {
+        'pending':   '<span class="tag-waiting">⏳ 等待中</span>',
+        'completed': '<span class="tag-completed">✅ 已完成</span>',
+        'stranded':  '<span class="tag-stranded">🚨 已滞留</span>'
+    };
+    return map[status] || `<span>${status||'--'}</span>`;
+}
+
+function doUnifiedCheck() {
+    const body = {
+        personId:   document.getElementById('unified-id').value.trim(),
+        personName: document.getElementById('unified-name').value.trim()
+    };
+    if (!body.personId || !body.personName) {
+        return showToast('请填写人员ID和姓名', 'warning');
+    }
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading-spinner"></span>匹配中...';
+    API('/pickup/unifiedCheck', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    }).then(res => {
+        btn.disabled = false;
+        btn.innerHTML = '🔍 匹配';
+        document.getElementById('unified-id').value = '';
+        document.getElementById('unified-name').value = '';
+        if (res.result === 'ok') {
+            showToast('✅ ' + (res.msg || (body.personName + ' 接送验证成功！')), 'success');
+            refreshOverview();
+            refreshTodayRecords();
+        } else if (res.result === 'warning') {
+            showToast('⚠️ ' + (res.msg || '孩子未滞留'), 'warning');
+        } else if (res.result === 'alert') {
+            if (res.inBlacklist) {
+                showToast('🚨 ' + res.msg, 'error');
+                renderBlacklistAlert(body.personName, res.msg);
+            } else if (res.isStranger) {
+                showToast('⚠️ ' + res.msg, 'warning');
+            }
+        } else {
+            showToast('⚠️ ' + (res.msg || '匹配失败'), 'warning');
+        }
+        refreshOverview();
+    });
+}
+
+function renderBlacklistAlert(personName, msg) {
+    var area = document.getElementById('stranded-alert-area');
+    var existing = area.innerHTML;
+    var alertHtml = '<div class="stranded-alert-box" style="margin-bottom:12px;border-color:#7C3AED;background:#FDF8FF;">'
+        + '<div class="alert-emoji">🚫</div>'
+        + '<div class="alert-text">'
+        + '<div class="alert-title" style="color:#7C3AED;">黑名单告警：' + personName + '</div>'
+        + '<div class="alert-detail">' + msg + '</div>'
+        + '</div></div>';
+    area.innerHTML = alertHtml + existing;
+    setTimeout(function(){ area.innerHTML = existing; }, 5000);
+}
+
+let pollTimer = null;
+function startPolling() {
+    if (pollTimer) return;
+    pollTimer = setInterval(refreshOverview, 5000);
+}
+function stopPolling() { clearInterval(pollTimer); pollTimer = null; }
+
+fetch('/api/activeModule?module=pickup').catch(() => {});
+
+(function() {
+    try {
+        var ws = new WebSocket('ws://' + window.location.hostname + ':9091/ws/ir');
+        ws.onmessage = function(e) {
+            try {
+                var msg = JSON.parse(e.data);
+                if (msg.type === 'pickup_ir_triggered') {
+                    showToast('🔔 ' + (msg.message || '红外感应到人员！请在1分钟内完成验证'), 'warning');
+                }
+                if (msg.type === 'pickup_timeout') {
+                    showToast('⏰ ' + (msg.message || '接送超时！'), 'error');
+                }
+            } catch(ignore) {}
+        };
+    } catch(e) {}
+})();
+
+refreshOverview();
+startPolling();
+document.addEventListener('visibilitychange', () => {
+    document.hidden ? stopPolling() : (refreshOverview(), startPolling());
+});
+</script>
+
+<!-- 先设置模块，再加载安安宝 -->
+<script>
+    window._currentModule = 'pickup';
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            document.dispatchEvent(new CustomEvent('ananbao3d:state', { detail: 'pickup' }));
+        }, 1000);
+    });
+</script>
+<!-- 加载 Three.js 和 ananbao3d.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="/js/ananbao3d.js?v=20260711"></script>
+</body>
+</html>

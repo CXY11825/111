@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>幼儿园智能安全与行为检测平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: linear-gradient(135deg, #0f0c29,#302b63,#24243e); min-height: 100vh; color: #fff; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+        .header { text-align: center; margin-bottom: 45px; }
+        .header h1 { font-size: 34px; font-weight: 700; background: linear-gradient(90deg,#667eea,#764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+        .header p { color: #aab; font-size: 15px; }
+        .status-bar { text-align: center; margin-bottom: 35px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .dot-green { background: #27ae60; box-shadow: 0 0 8px #27ae60; }
+        .dot-red { background: #e74c3c; box-shadow: 0 0 8px #e74c3c; }
+        .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+        .card { background: rgba(255,255,255,.06); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 30px 26px; transition: all .3s; position: relative; overflow: hidden; text-decoration: none; color: #fff; display: block; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 18px 35px rgba(0,0,0,.35); border-color: rgba(255,255,255,.25); }
+        .card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; }
+        .card-base::before { background: linear-gradient(90deg,#667eea,#764ba2); }
+        .card-pickup::before { background: linear-gradient(90deg,#f093fb,#f5576c); }
+        .card-sleep::before { background: linear-gradient(90deg,#4facfe,#00f2fe); }
+        .card-danger::before { background: linear-gradient(90deg,#fa709a,#fee140); }
+        .card-fence::before { background: linear-gradient(90deg,#30cfd0,#330867); }
+        .card-icon { font-size: 44px; margin-bottom: 14px; display: block; }
+        .card-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+        .card-desc { color: #aab; font-size: 13px; line-height: 1.5; margin-bottom: 16px; }
+        .card-links { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn { padding: 8px 18px; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; text-decoration: none; display: inline-block; text-align: center; }
+        .btn-primary { background: linear-gradient(135deg,#667eea,#764ba2); color: #fff; }
+        .btn-primary:hover { opacity: .9; transform: scale(1.04); }
+        .btn-sleep { background: linear-gradient(135deg,#4facfe,#00f2fe); color: #fff; }
+        .btn-sleep:hover { opacity: .9; transform: scale(1.04); }
+        .btn-outline { background: transparent; color: #ccc; border: 1px solid rgba(255,255,255,.2); }
+        .btn-outline:hover { background: rgba(255,255,255,.08); }
+        .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; background: rgba(255,255,255,.1); color: #999; margin-top: 8px; }
+        .footer { text-align: center; margin-top: 50px; color: #555; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🏫 幼儿园智能安全与行为检测平台</h1>
+        <p>MQTT · Spring Boot · YOLOv8 · WebSocket</p>
+        <a href="/login.html" style="display:inline-block;margin-top:14px;color:#aab;text-decoration:none;font-size:13px;border:1px solid rgba(255,255,255,.15);padding:6px 16px;border-radius:8px;transition:all .2s;" onmouseover="this.style.background='rgba(255,255,255,.08)';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='#aab'">← 返回登录</a>
+    </div>
+    <div class="status-bar" id="status"><span class="dot dot-green"></span>后端检测中...</div>
+    <div class="modules-grid">
+        <a href="/dashboard.html" class="card card-base">
+            <span class="card-icon">🛡️</span>
+            <div class="card-title">基础功能系统</div>
+            <div class="card-desc">布防/撤防 · 设备管理 · 红外+摄像头告警 · 用户系统</div>
+            <div class="card-links"><span class="btn btn-primary">进入控制台</span><span class="btn btn-outline">设备面板</span></div>
+            <span class="tag">端口 9091</span>
+        </a>
+        <a href="/pickup.html" class="card card-pickup">
+            <span class="card-icon">🚸</span>
+            <div class="card-title">接送安全系统</div>
+            <div class="card-desc">人脸识别 · 家长验证 · 接送记录追踪 · 黑名单告警</div>
+            <div class="card-links"><span class="btn btn-outline" style="border-color:#f093fb;color:#f093fb;">进入模块</span></div>
+            <span class="tag">独立页面 · 人脸库管理 · 双人验证</span>
+        </a>
+        <a href="/sleep.html" class="card card-sleep">
+            <span class="card-icon">😴</span>
+            <div class="card-title">午睡检测系统</div>
+            <div class="card-desc">床位传感器 · 睡眠状态 · 离床告警 · 午睡快照</div>
+            <div class="card-links"><span class="btn btn-sleep">进入模块</span><span class="btn btn-outline">实时监控</span></div>
+            <span class="tag">独立页面 · 自动刷新 · 快照展示</span>
+        </a>
+        <a href="/danger.html" class="card card-danger">
+            <span class="card-icon">⚠️</span>
+            <div class="card-title">危险区域逗留检测</div>
+            <div class="card-desc">区域入侵 · 逗留超时告警 · 实时监控 · 人数统计</div>
+            <div class="card-links"><span class="btn btn-outline" style="border-color:#fa709a;color:#fa709a;">进入模块</span></div>
+            <span class="tag">独立页面 · 持续感应 · 告警处置</span>
+        </a>
+        <a href="/parent.html" class="card card-pickup">
+            <span class="card-icon">👨‍👩‍👧</span>
+            <div class="card-title">家长端信息系统</div>
+            <div class="card-desc">到校离校推送 · 人脸录入 · 授权管理 · 接送记录 · 午睡报告 · 告警接收</div>
+            <div class="card-links"><span class="btn btn-outline" style="border-color:#4facfe;color:#4facfe;">进入模块</span></div>
+            <span class="tag">独立页面 · 家长专属</span>
+        </a>
+        <a href="/fence.html" class="card card-fence">
+            <span class="card-icon">🏗️</span>
+            <div class="card-title">围栏攀爬检测</div>
+            <div class="card-desc">围栏监测 · 攀爬告警 · 防误报 · 防区管理</div>
+            <div class="card-links"><span class="btn btn-outline" style="border-color:#30cfd0;color:#30cfd0;">进入模块</span></div>
+            <span class="tag">独立页面 · 布防控制 · 入侵事件</span>
+        </a>
+    </div>
+    <div class="footer">v1.0 · 端口 9091</div>
+</div>
+<script>
+(function check(){
+    fetch('/sleep/current').then(r=>r.json()).then(d=>{
+        if(d.result==='ok') document.getElementById('status').innerHTML='<span class="dot dot-green"></span>后端运行中 ✅';
+        else throw new Error();
+    }).catch(function(){ document.getElementById('status').innerHTML='<span class="dot dot-red"></span>后端未连接'; });
+})();
+setInterval(function(){
+    fetch('/sleep/current').then(r=>r.json()).then(d=>{
+        if(d.result==='ok') document.getElementById('status').innerHTML='<span class="dot dot-green"></span>后端运行中 ✅';
+    }).catch(function(){ document.getElementById('status').innerHTML='<span class="dot dot-red"></span>后端未连接'; });
+}, 10000);
+</script>
+</body>
+</html>

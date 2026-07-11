@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌙 午睡小窝</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/sleep.css">
+<link rel="stylesheet" href="css/ananbao3d.css">
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <div class="logo">
+                <span class="icon">🌙</span>
+                <span class="text">午睡小窝</span>
+            </div>
+            <div class="user-info">
+                <span id="user-name">🧸 小朋友</span>
+                <button id="logout-btn" class="btn-logout">🚪 退出</button>
+            </div>
+        </header>
+
+        <main>
+            <section class="card card-sleep">
+                <div class="card-header">
+                    <h3>💤 现在谁在睡觉？</h3>
+                    <span class="badge-sleeping" id="sleeping-badge">🌙 安静中</span>
+                </div>
+                <div id="current-sleep-list" class="sleep-grid">
+                    <p class="hint-text">☁️ 加载中…</p>
+                </div>
+            </section>
+
+            <div class="row two-col">
+                <section class="card card-records" style="max-height:400px;overflow-y:auto;">
+                    <h3>📋 今日记录</h3>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>时间</th><th>设备</th><th>快照</th></tr>
+                            </thead>
+                            <tbody id="records-tbody">
+                                <tr><td colspan="4">📭 今天还没有记录呢</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="card card-snapshots">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+                        <h3 style="margin:0;">📸 午睡快照</h3>
+                        <input type="date" id="snapshot-date-picker" style="padding:6px 12px;border-radius:20px;border:2px solid #F3E5F5;font-family:inherit;font-size:14px;color:#4A148C;background:#fff;">
+                    </div>
+                    <div id="snapshot-grid" class="snapshot-grid">
+                        <p class="hint-text">📷 还没有快照</p>
+                    </div>
+                    <button id="trigger-snapshot-btn" class="btn-primary">
+                        <span>📷</span> 拍一张
+                    </button>
+                </section>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <span>🐻 幼儿园 · 温馨午睡小窝 🌟</span>
+        </footer>
+    </div>
+
+    <script src="js/sleep.js?v=2"></script>
+    
+    <!-- 先设置模块，再加载安安宝 -->
+    <script>
+        window._currentModule = 'sleep';
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                document.dispatchEvent(new CustomEvent('ananbao3d:state', { detail: 'sleeping' }));
+            }, 1000);
+        });
+    </script>
+    <!-- 加载 Three.js 和 ananbao3d.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="/js/ananbao3d.js?v=20260711"></script>
+</body>
+</html>

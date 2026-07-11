@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧安防系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ananbao3d.css">
+</head>
+<body>
+
+<div id="dashboard-page" class="page">
+    <div class="nav-bar" id="main-nav">
+        <button class="nav-btn active" data-target="page-overview">📊 总览</button>
+        <button class="nav-btn" data-target="page-device">📡 设备监控</button>
+        <button class="nav-btn" data-target="page-record">📋 感应记录</button>
+        <button class="nav-btn" data-target="page-alarm">🚨 告警管理</button>
+        <button class="nav-btn" data-target="page-schedule" id="nav-schedule">⏰ 定时布防</button>
+        <button class="nav-btn" data-target="page-privacy">🔒 隐私摘要</button>
+        <button class="nav-btn" data-target="page-apply" id="nav-apply">📋 设备申请</button>
+        <button class="nav-btn" data-target="page-auth" id="nav-auth">⚙️ 权限管理</button>
+        <button class="nav-btn" data-target="page-ai">🤖 AI助手</button>
+    </div>
+    <div class="header">
+        <h1 id="page-title">安防监控控制台</h1>
+        <div class="user-info">
+            <span id="current-user"></span>
+            <span id="role-badge" class="role-badge"></span>
+            <button id="logout-btn" class="btn-small">退出登录</button>
+        </div>
+    </div>
+    <div class="main-content">
+
+        <!-- ===== 总览 ===== -->
+        <div id="page-overview" class="content-page">
+            <div class="cards-row three-col">
+                <div class="card"><h3>📡 设备感应状态</h3><div class="status-indicator"><span id="device-status-dot" class="dot gray"></span><span id="device-status-text">未感应</span></div></div>
+                <div class="card"><h3>🛡 布防状态</h3><div class="status-indicator"><span id="arm-status-dot" class="dot gray"></span><span id="arm-status-text">未开启</span></div><button id="arm-toggle-btn" class="btn-primary">开启布防</button></div>
+                <div class="card"><h3>🚨 告警状态</h3><div class="status-indicator"><span id="alert-status-dot" class="dot gray"></span><span id="alert-status-text">正常</span></div></div>
+            </div>
+            <div id="resident-device-control" class="cards-row one-col hidden"><div class="card"><h3>🔌 设备在线控制</h3><div class="device-control-row"><span>人体感应器</span><label class="switch"><input type="checkbox" id="device-toggle" checked><span class="slider"></span></label><span id="device-status-label" class="switch-label">在线</span></div><p class="hint-text">关闭后硬件停止感应和告警</p></div></div>
+            <div id="guard-stats" class="cards-row four-col hidden">
+                <div class="card stat-card"><h3>📡 在线设备</h3><div class="stat-value" id="g-online-count">0</div></div>
+                <div class="card stat-card"><h3>🔴 离线设备</h3><div class="stat-value red" id="g-offline-count">0</div></div>
+                <div class="card stat-card"><h3>🚨 未处理告警</h3><div class="stat-value red" id="g-alarm-count">0</div></div>
+                <div class="card stat-card"><h3>🛡 布防状态</h3><div class="stat-value" id="g-arm-status-display">-</div></div>
+            </div>
+            <div class="role-tip" id="overview-tip"></div>
+            <div id="quick-actions" class="cards-row" style="grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;"></div>
+        </div>
+
+        <!-- ===== 设备监控 ===== -->
+        <div id="page-device" class="content-page hidden">
+            <div class="card"><h3>📡 设备状态列表</h3><table class="data-table"><thead><tr><th>ID</th><th>名称</th><th>类型</th><th>区域</th><th>归属</th><th>激活</th><th>状态</th><th>最后触发</th></tr></thead><tbody id="device-list-tbody"></tbody></table></div>
+            <div id="admin-device-mgmt" class="card hidden"><h3>➕ 添加设备</h3><div class="form-row"><input type="text" id="a-device-name" placeholder="设备名称" class="input-field"><select id="a-device-type" class="input-field"><option value="人体感应">人体感应</option><option value="门磁">门磁</option><option value="摄像头">摄像头</option></select><select id="a-area-type" class="input-field"><option value="public">公共区域</option><option value="resident">居民区域</option></select><select id="a-owner-id" class="input-field"><option value="">选择归属居民</option></select><button class="btn-primary" onclick="adminAddDevice()" style="min-width:80px">添加</button></div></div>
+            <div class="role-tip" id="device-tip"></div>
+        </div>
+
+        <!-- ===== 感应记录 ===== -->
+        <div id="page-record" class="content-page hidden">
+            <div class="card"><div class="record-header"><h3>📋 感应记录</h3><select id="activity-filter"><option value="all">全部</option><option value="感应到">已感应</option><option value="未感应">未感应</option></select></div><table class="data-table"><thead><tr><th>时间</th><th>设备</th><th>状态</th></tr></thead><tbody id="activity-list"></tbody></table></div>
+            <div class="role-tip" id="record-tip"></div>
+        </div>
+
+        <!-- ===== 告警管理 ===== -->
+        <div id="page-alarm" class="content-page hidden">
+            <div class="card"><h3>🚨 告警记录</h3><table class="data-table"><thead><tr><th>时间</th><th>设备</th><th>类型</th><th>状态</th><th>上报</th><th>操作</th></tr></thead><tbody id="alarm-list-tbody"></tbody></table></div>
+            <div class="role-tip" id="alarm-tip"></div>
+        </div>
+
+        <!-- ===== 定时布防 ===== -->
+        <div id="page-schedule" class="content-page hidden">
+            <div class="card" style="margin-bottom:20px;">
+                <h3>➕ 添加定时任务</h3>
+                <div class="form-row" style="margin-bottom:8px;">
+                    <select id="sc-action" class="input-field" style="flex:0 0 100px;"><option value="arm">布防</option><option value="disarm">撤防</option></select>
+                    <select id="sc-type" class="input-field" style="flex:0 0 100px;" onchange="onSchType()"><option value="daily">每天</option><option value="weekly">每周</option><option value="single">单次</option></select>
+                    <input type="time" id="sc-time" class="input-field" style="flex:0 0 130px;" value="22:00">
+                    <span id="sc-week-wrap" style="display:none;"><select id="sc-week" class="input-field" style="flex:0 0 160px;"><option value="1,2,3,4,5">周一至周五</option><option value="1,2,3,4,5,6,7">每天</option><option value="6,7">周末</option><option value="1">周一</option><option value="2">周二</option><option value="3">周三</option><option value="4">周四</option><option value="5">周五</option><option value="6">周六</option><option value="7">周日</option></select></span>
+                    <span id="sc-date-wrap" style="display:none;"><input type="date" id="sc-date" class="input-field" style="flex:0 0 150px;"></span>
+                </div>
+                <div class="form-row">
+                    <select id="sc-device" class="input-field" style="flex:1;min-width:140px;"><option value="">全部设备（全局）</option></select>
+                    <button class="btn-primary" onclick="addSchedule()" style="width:auto;min-width:100px;">添 加</button>
+                </div>
+                <span id="schedule-msg" class="hint-text" style="display:block;margin-top:8px;"></span>
+            </div>
+            <div class="card"><h3>📋 定时任务列表</h3><table class="data-table"><thead><tr><th>ID</th><th>动作</th><th>类型</th><th>时间</th><th>下次执行</th><th>上次执行</th><th>状态</th><th>操作</th></tr></thead><tbody id="schedule-list-tbody"></tbody></table></div>
+        </div>
+
+        <!-- ===== 隐私摘要 ===== -->
+        <div id="page-privacy" class="content-page hidden">
+            <div class="card"><h3>🔒 隐私摘要</h3><div class="role-tip" id="privacy-tip"></div></div>
+        </div>
+
+        <!-- ===== 设备申请 ===== -->
+        <div id="page-apply" class="content-page hidden">
+            <div id="resident-apply-panel" class="card hidden" style="margin-bottom:20px;">
+                <h3>➕ 申请添加设备</h3>
+                <div class="form-row"><input type="text" id="ap-device-name" class="input-field" placeholder="设备名称（必填）"><select id="ap-device-type" class="input-field" style="flex:0 0 140px;"><option value="人体感应">人体感应</option><option value="门磁">门磁</option><option value="摄像头">摄像头</option></select></div>
+                <div class="form-row" style="margin-top:8px;"><input type="text" id="ap-location" class="input-field" placeholder="安装位置（如：卧室顶部）"><input type="text" id="ap-sn" class="input-field" placeholder="设备SN码（选填）"></div>
+                <button class="btn-primary" onclick="submitDeviceApply()" style="width:auto;min-width:120px;margin-top:8px;">提交申请</button>
+            </div>
+            <div id="resident-app-list" class="card hidden"><h3>📋 我的申请</h3><table class="data-table"><thead><tr><th>时间</th><th>设备名</th><th>类型</th><th>位置</th><th>状态</th><th>驳回原因</th></tr></thead><tbody id="my-app-list-tbody"></tbody></table></div>
+            <div id="admin-approval-panel" class="card hidden" style="margin-bottom:20px;"><h3>⏳ 待审批申请</h3><table class="data-table"><thead><tr><th>时间</th><th>申请人</th><th>设备名</th><th>类型</th><th>位置</th><th>SN</th><th>操作</th></tr></thead><tbody id="approval-list-tbody"></tbody></table></div>
+            <div id="admin-approval-history" class="card hidden"><h3>📋 审批记录</h3><table class="data-table"><thead><tr><th>时间</th><th>申请人</th><th>设备名</th><th>结果</th><th>处理时间</th><th>驳回原因</th></tr></thead><tbody id="approval-history-tbody"></tbody></table></div>
+        </div>
+
+        <!-- ===== 权限管理 ===== -->
+        <div id="page-auth" class="content-page hidden">
+            <div class="card"><h3>👥 用户管理</h3><table class="data-table"><thead><tr><th>ID</th><th>用户名</th><th>角色</th><th>注册时间</th><th>操作</th></tr></thead><tbody id="user-list-tbody"></tbody></table></div>
+            <div class="card"><h3>📝 注册新用户</h3><div class="form-row"><input id="reg-username" placeholder="用户名" class="input-field"><input id="reg-password" type="password" placeholder="密码" class="input-field"><select id="reg-role" class="input-field"><option value="resident">居民</option><option value="guard">保安</option><option value="admin">管理员</option></select><button class="btn-primary" onclick="adminRegisterUser()">注册</button></div><p id="reg-msg" class="hint-text"></p></div>
+            <div class="role-tip" id="auth-tip"></div>
+        </div>
+
+        <!-- ===== AI助手 ===== -->
+        <div id="page-ai" class="content-page hidden" style="height:100%;">
+            <iframe src="http://192.168.20.38:8080/chat/fb568f74d0ad0270" style="width:100%;height:calc(100vh - 120px);border:none;border-radius:12px;" allow="microphone"></iframe>
+        </div>
+
+    </div>
+</div>
+
+<!-- ===== 弹窗 ===== -->
+<div id="resolve-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+        <div class="modal-header"><h2>🚨 处理告警</h2><button class="modal-close" onclick="closeResolveModal()">✕</button></div>
+        <div class="modal-body">
+            <input type="hidden" id="resolve-alarm-id">
+            <div class="form-group"><label>处理描述</label><textarea id="resolve-description" class="input-field" rows="4"></textarea></div>
+            <div class="form-group"><label>上传图片</label><div class="upload-area"><input type="file" id="resolve-image-input" accept="image/*" onchange="previewResolveImage(this)"><div class="upload-hint" id="upload-hint">点击选择图片</div><img id="resolve-image-preview" class="image-preview hidden"></div></div>
+        </div>
+        <div class="modal-footer"><button class="btn-cancel" onclick="closeResolveModal()">取消</button><button class="btn-primary" onclick="submitResolveAlarm()" style="width:auto;">提交</button></div>
+    </div>
+</div>
+
+<div id="report-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+        <div class="modal-header"><h2>📋 上报告警</h2><button class="modal-close" onclick="closeReportModal()">✕</button></div>
+        <div class="modal-body">
+            <input type="hidden" id="report-alarm-id">
+            <div class="form-group"><label>上报说明</label><textarea id="report-remark" class="input-field" rows="3" placeholder="请描述上报原因（选填）"></textarea></div>
+        </div>
+        <div class="modal-footer"><button class="btn-cancel" onclick="closeReportModal()">取消</button><button class="btn-primary" onclick="submitReportAlarm()" style="width:auto;">上 报</button></div>
+    </div>
+</div>
+
+<div id="approve-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+        <div class="modal-header"><h2>📋 审批设备申请</h2><button class="modal-close" onclick="closeApproveModal()">✕</button></div>
+        <div class="modal-body">
+            <input type="hidden" id="approve-application-id">
+            <div class="form-group"><label>驳回原因（通过则留空）</label><textarea id="approve-reject-reason" class="input-field" rows="3" placeholder="填写驳回原因..."></textarea></div>
+        </div>
+        <div class="modal-footer"><button class="btn-cancel" onclick="closeApproveModal()">取消</button><button class="btn-primary" onclick="submitDeviceApprove()" style="width:auto;background:#2ecc71;">通 过</button><button class="btn-primary" onclick="submitDeviceReject()" style="width:auto;background:#e74c3c;">驳 回</button></div>
+    </div>
+</div>
+
+<div id="cam-panel" style="position:fixed;bottom:12px;right:12px;z-index:99;display:none;">
+    <video id="webcam" autoplay playsinline style="width:280px;border:2px #0f3460 solid;border-radius:8px;display:block;"></video>
+    <canvas id="cam-canvas" style="display:none;"></canvas>
+    <div id="ai-tip-box" style="background:#000;color:#fff;padding:6px 10px;border-radius:0 0 6px 6px;text-align:center;font-size:13px;"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+(function() {
+    function hook() {
+        if (typeof updateDeviceUI !== 'function') { setTimeout(hook, 50); return; }
+        var _orig = updateDeviceUI;
+        updateDeviceUI = function(s) {
+            _orig(s);
+            try { window.dispatchEvent(new CustomEvent(s === 1 ? 'ir_triggered' : 'ir_lost')); } catch(e) {}
+        };
+    }
+    hook();
+})();
+</script>
+
+<!-- 先设置模块，再加载安安宝 -->
+<script>
+    window._currentModule = 'dashboard';
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            document.dispatchEvent(new CustomEvent('ananbao3d:state', { detail: 'idle' }));
+        }, 1000);
+    });
+</script>
+<!-- 加载 Three.js 和 ananbao3d.js（注意顺序） -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="/js/ananbao3d.js?v=20260711"></script>
+
+</body>
+</html>

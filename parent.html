@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家长端信息系统</title>
+<link rel="stylesheet" href="css/ananbao3d.css">
+<style>
+:root { --warm: #FF8C42; --bg: #FFF8F2; --card: #fff; --text: #4A3728; --dim: #8B7355; --green: #5CB85C; --red: #E74C3C; --blue: #3498DB; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height:100vh; }
+.header { background: linear-gradient(135deg, #4facfe, #00f2fe); color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+.header h1 { font-size: 20px; }
+.nav { display: flex; gap: 2px; background: #fff; padding: 6px 28px; border-bottom: 1px solid #eee; }
+.nav-btn { border: none; background: transparent; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-size: 14px; color: var(--dim); font-weight: 600; }
+.nav-btn:hover { background: #f0f0f0; color: var(--blue); }
+.nav-btn.active { background: var(--blue); color: #fff; }
+.main { max-width: 1200px; margin: 0 auto; padding: 20px 28px; }
+.page { display: none; }
+.page.active { display: block; }
+.card { background: var(--card); border-radius: 14px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+.card h3 { font-size: 16px; margin-bottom: 14px; }
+.form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
+.field label { font-size: 12px; color: var(--dim); }
+.field input, .field select { padding: 10px 14px; border: 1.5px solid #e0e0e0; border-radius: 10px; font-size: 14px; }
+.btn { padding: 10px 22px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; }
+.btn-primary { background: #4facfe; color: #fff; }
+.btn-success { background: var(--green); color: #fff; }
+.btn-danger { background: var(--red); color: #fff; }
+table { width:100%;border-collapse:collapse; }
+th,td { padding:10px 14px;border-bottom:1px solid #eee;font-size:13px;text-align:left; }
+th { background:#f8f8f8;font-size:12px;color:var(--dim); }
+.tag { display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:600; }
+.tag-ok { background:#e8f8f0;color:#3c8a3c; }
+.tag-warn { background:#fff0e5;color:#e67a35; }
+.tag-err { background:#ffeaea;color:#c0392b; }
+.toast { position:fixed;top:20px;right:20px;z-index:9999;padding:14px 24px;border-radius:12px;color:#fff;font-weight:600;display:none; }
+.toast.success { background:var(--green); }
+.toast.error { background:var(--red); }
+.empty { text-align:center;padding:40px;color:var(--dim); }
+.auto-id { font-size: 20px; font-weight: 800; color: var(--blue); background: #e8f4fd; padding: 6px 16px; border-radius: 8px; display: inline-block; min-width: 80px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="header"><h1>👨‍👩‍👧 家长端信息系统</h1><a href="/login.html" style="color:#fff;text-decoration:none;">← 返回登录</a></div>
+<div class="nav">
+  <button class="nav-btn active" data-page="page-push">📲 到校/离校推送</button>
+  <button class="nav-btn" data-page="page-face">📸 人脸录入</button>
+  <button class="nav-btn" data-page="page-auth">🔑 授权管理</button>
+  <button class="nav-btn" data-page="page-records">📋 接送记录</button>
+  <button class="nav-btn" data-page="page-sleep">😴 午睡报告</button>
+  <button class="nav-btn" data-page="page-alarm">🚨 告警接收</button>
+</div>
+<div class="main">
+
+  <div id="page-push" class="page active"><div class="card"><h3>📲 孩子到校/离校推送</h3><div class="form-row"><div class="field"><label>孩子ID</label><input id="push-child-id" value="C001"></div><button class="btn btn-primary" onclick="loadArrival()">🟢 查询到校</button><button class="btn btn-success" onclick="loadDeparture()">🔵 查询离校</button></div><table><thead><tr><th>时间</th><th>孩子</th><th>家长</th><th>状态</th></tr></thead><tbody id="push-list"></tbody></table></div></div>
+
+  <div id="page-face" class="page">
+    <div class="card"><h3>📸 家长人脸录入 <span style="font-size:12px;color:var(--dim);">(ID自动分配)</span></h3><div class="form-row"><div class="field"><label>姓名 *</label><input id="pface-name" placeholder="如: 张三爸爸"></div><div class="field"><label>手机</label><input id="pface-phone" placeholder="选填"></div><div class="field"><label>照片 *</label><input type="file" id="pface-photo" accept="image/*"></div><button class="btn btn-primary" onclick="registerParentFace()">📸 录入</button></div><div style="margin-top:8px;font-size:13px;color:var(--dim);">系统自动分配ID: <span id="pface-auto-id" class="auto-id">--</span></div></div>
+    <div class="card"><h3>👶 孩子人脸录入 <span style="font-size:12px;color:var(--dim);">(ID自动分配)</span></h3><div class="form-row"><div class="field"><label>姓名 *</label><input id="cface-name" placeholder="如: 张小明"></div><div class="field"><label>照片 *</label><input type="file" id="cface-photo" accept="image/*"></div><button class="btn btn-primary" onclick="registerChildFace()">📸 录入</button></div><div style="margin-top:8px;font-size:13px;color:var(--dim);">系统自动分配ID: <span id="cface-auto-id" class="auto-id">--</span></div></div>
+    <div class="card"><h3>📋 录入历史记录</h3><table><thead><tr><th>ID</th><th>姓名</th><th>类型</th><th>时间</th><th>操作</th></tr></thead><tbody id="face-history"></tbody></table></div>
+  </div>
+
+  <div id="page-auth" class="page">
+    <div class="card"><h3>🔗 创建亲子关系</h3><div class="form-row"><div class="field"><label>家长ID</label><input id="rel-parent-id" placeholder="如: P001"></div><div class="field"><label>家长姓名</label><input id="rel-parent-name" placeholder="如: 张三"></div><div class="field"><label>孩子ID</label><input id="rel-child-id" placeholder="如: C001"></div><div class="field"><label>孩子姓名</label><input id="rel-child-name" placeholder="如: 张小明"></div><div class="field"><label>关系</label><select id="rel-type"><option value="father">爸爸</option><option value="mother">妈妈</option><option value="guardian">监护人</option></select></div><button class="btn btn-success" onclick="doRelationAdd()">🔗 创建关系</button></div></div>
+    <div class="card"><h3>📋 关系列表</h3><table><thead><tr><th>家长</th><th>孩子</th><th>关系</th><th>状态</th></tr></thead><tbody id="auth-list"></tbody></table></div>
+  </div>
+
+  <div id="page-records" class="page"><div class="card"><h3>📋 接送记录（含照片）</h3><div class="form-row"><div class="field"><label>家长ID</label><input id="rec-pid" value="P001"></div><button class="btn btn-primary" onclick="loadRecords()">🔍 查询</button></div><table><thead><tr><th>时间</th><th>孩子</th><th>家长</th><th>状态</th><th>照片</th></tr></thead><tbody id="rec-list"></tbody></table></div></div>
+  <div id="page-sleep" class="page"><div class="card"><h3>😴 午睡报告</h3><div class="form-row"><div class="field"><label>日期</label><input type="date" id="sleep-date"></div><button class="btn btn-primary" onclick="loadSleepReport()">🔍 查询</button></div><table><thead><tr><th>时间</th><th>床位</th><th>状态</th><th>快照</th></tr></thead><tbody id="sleep-list"></tbody></table></div></div>
+  <div id="page-alarm" class="page"><div class="card"><h3>🚨 告警接收</h3><div class="form-row"><div class="field"><label>家长ID</label><input id="alm-pid" value="P001"></div><button class="btn btn-primary" onclick="loadAlarms()">🔍 查询</button></div><table><thead><tr><th>时间</th><th>类型</th><th>内容</th></tr></thead><tbody id="alm-list"></tbody></table></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API=(u,o)=>fetch(u,o).then(r=>r.json()).catch(()=>({result:'error'}));
+function toast(m,t){const e=document.getElementById('toast');e.textContent=m;e.className='toast '+t;e.style.display='block';setTimeout(()=>e.style.display='none',3000)}
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',function(){
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  this.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(this.dataset.page).classList.add('active');
+  if(this.dataset.page==='page-face') loadNextIds();
+}));
+async function loadNextIds(){
+  try{const r=await fetch('/parent/face/nextIds').then(x=>x.json());if(r.result==='ok'){document.getElementById('pface-auto-id').textContent=r.parentId||'P001';document.getElementById('cface-auto-id').textContent=r.childId||'C001';}loadFaceHistory();}catch(e){}
+}loadNextIds();
+function loadFaceHistory(){API('/parent/face/history').then(r=>{const tb=document.getElementById('face-history');if(r.result!=='ok'||!r.data||!r.data.length){tb.innerHTML='<tr><td colspan="5" class="empty">暂无录入记录</td></tr>';return;}tb.innerHTML=r.data.map(f=>`<tr><td style="font-weight:700;">${f.person_id}</td><td>${f.person_name}</td><td>${f.person_type==='parent'?'👨 家长':'👶 孩子'}</td><td>${f.created_at||f.detect_time||'-'}</td><td><button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="delFace(${f.id},'${f.person_id}','${f.person_name}')">🗑</button></td></tr>`).join('');});}
+function delFace(id,pid,name){if(!confirm('确定删除 '+name+' ('+pid+') 吗？'))return;API('/pickup/faceDelete?id='+id,{method:'DELETE'}).then(r=>{if(r.result==='ok'){try{API('http://localhost:9092/api/face/list').then(py=>{if(py.result==='ok'&&py.data){const m=py.data.find(f=>f.person_id===pid);if(m) API('http://localhost:9092/api/face/'+m.id,{method:'DELETE'});}});}catch(e){}toast('已删除 '+name,'success');loadNextIds();}else{toast('删除失败: '+r.msg,'error');}});}
+function loadArrival(){API('/parent/arrival?childId='+document.getElementById('push-child-id').value).then(r=>{const t=document.getElementById('push-list');if(r.result!=='ok'||!r.data||!r.data.length){t.innerHTML='<tr><td colspan="4" class="empty">暂无记录</td></tr>';return;}t.innerHTML=r.data.map(e=>`<tr><td>${e.pickup_time||'-'}</td><td>${e.child_name||'-'}</td><td>${e.parent_name||'-'}</td><td><span class="tag ${e.status==='completed'?'tag-ok':e.status==='stranded'?'tag-err':'tag-warn'}">${e.status||'-'}</span></td></tr>`).join('');});}
+function loadDeparture(){API('/parent/departure?childId='+document.getElementById('push-child-id').value).then(r=>{const t=document.getElementById('push-list');if(r.result!=='ok'||!r.data||!r.data.length){t.innerHTML='<tr><td colspan="4" class="empty">暂无记录</td></tr>';return;}t.innerHTML=r.data.map(e=>`<tr><td>${e.pickup_time||'-'}</td><td>${e.child_name||'-'}</td><td>${e.parent_name||'-'}</td><td><span class="tag tag-ok">已离校</span></td></tr>`).join('');});}
+async function registerParentFace(){const pid=document.getElementById('pface-auto-id').textContent;const pname=document.getElementById('pface-name').value.trim();const phone=document.getElementById('pface-phone').value.trim();const f=document.getElementById('pface-photo').files[0];if(!pname)return toast('请填写姓名','error');if(!f)return toast('请选择照片','error');const fd=new FormData();fd.append('personId',pid);fd.append('personName',pname);fd.append('phone',phone);fd.append('image',f);const res=await API('/parent/face/register/parent',{method:'POST',body:fd});if(res.result!=='ok')return toast('❌ '+(res.msg||'注册失败'),'error');const pyForm=new FormData();pyForm.append('image',f,'register.jpg');pyForm.append('person_id',pid);pyForm.append('person_name',pname);pyForm.append('person_type','parent');const pyRes=await API('http://localhost:9092/api/face/register',{method:'POST',body:pyForm});toast(pyRes.result==='ok'?'✅ '+pname+' 注册成功！(ID: '+pid+')':'⚠️ 注册成功，Python同步失败',pyRes.result==='ok'?'success':'warning');document.getElementById('pface-name').value='';document.getElementById('pface-phone').value='';document.getElementById('pface-photo').value='';loadNextIds();}
+async function registerChildFace(){const cid=document.getElementById('cface-auto-id').textContent;const cname=document.getElementById('cface-name').value.trim();const f=document.getElementById('cface-photo').files[0];if(!cname)return toast('请填写姓名','error');if(!f)return toast('请选择照片','error');const fd=new FormData();fd.append('personId',cid);fd.append('personName',cname);fd.append('image',f);const res=await API('/parent/face/register/child',{method:'POST',body:fd});if(res.result!=='ok')return toast('❌ '+(res.msg||'注册失败'),'error');const pyForm=new FormData();pyForm.append('image',f,'register.jpg');pyForm.append('person_id',cid);pyForm.append('person_name',cname);pyForm.append('person_type','child');const pyRes=await API('http://localhost:9092/api/face/register',{method:'POST',body:pyForm});toast(pyRes.result==='ok'?'✅ '+cname+' 注册成功！(ID: '+cid+')':'⚠️ 注册成功，Python同步失败',pyRes.result==='ok'?'success':'warning');document.getElementById('cface-name').value='';document.getElementById('cface-photo').value='';loadNextIds();}
+function doRelationAdd(){const p=document.getElementById('rel-parent-id').value.trim(),pn=document.getElementById('rel-parent-name').value.trim();const c=document.getElementById('rel-child-id').value.trim(),cn=document.getElementById('rel-child-name').value.trim();const t=document.getElementById('rel-type').value;if(!p||!pn||!c||!cn)return toast('请填写完整的家长和孩子信息','error');API('/pickup/relationAdd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentId:p,childId:c,parentName:pn,childName:cn,relationType:t})}).then(r=>{toast(r.result==='ok'?'✅ 关系创建成功':'❌ '+(r.msg||'失败'),r.result==='ok'?'success':'error');if(r.result==='ok'){document.getElementById('rel-parent-id').value='';document.getElementById('rel-parent-name').value='';document.getElementById('rel-child-id').value='';document.getElementById('rel-child-name').value='';loadAuthList();}});}
+function loadAuthList(){API('/parent/auth/list?parentId=P001').then(r=>{const t=document.getElementById('auth-list');if(r.result!=='ok'||!r.data||!r.data.length){t.innerHTML='<tr><td colspan="4" class="empty">暂无关系</td></tr>';return;}t.innerHTML=r.data.map(e=>`<tr><td>${e.parent_name||'-'}</td><td>${e.child_name||'-'}</td><td>${e.relation_type||'-'}</td><td><span class="tag tag-ok">有效</span></td></tr>`).join('');});}
+function loadRecords(){API('/parent/records?parentId='+document.getElementById('rec-pid').value).then(r=>{const t=document.getElementById('rec-list');if(r.result!=='ok'||!r.data||!r.data.length){t.innerHTML='<tr><td colspan="5" class="empty">暂无记录</td></tr>';return;}t.innerHTML=r.data.map(e=>`<tr><td>${e.pickup_time||'-'}</td><td>${e.child_name||'-'}</td><td>${e.parent_name||'-'}</td><td><span class="tag ${e.status==='completed'?'tag-ok':'tag-warn'}">${e.status||'-'}</span></td><td>${e.snapshot_path?'<a href="'+e.snapshot_path+'" target="_blank">📷</a>':'-'}</td></tr>`).join('');});}
+function loadSleepReport(){const d=document.getElementById('sleep-date').value;API('/parent/sleep/report?date='+(d||new Date().toISOString().split('T')[0])).then(r=>{const t=document.getElementById('sleep-list');if(r.result!=='ok'||!r.data||!r.data.length){t.innerHTML='<tr><td colspan="4" class="empty">暂无记录</td></tr>';return;}t.innerHTML=r.data.map(e=>`<tr><td>${e.sleep_start||'-'}</td><td>${e.bed_name||'床位'+e.device_id}</td><td><span class="tag ${e.status==='sleeping'?'tag-ok':'tag-warn'}">${e.status==='sleeping'?'💤':'✅'}</span></td><td>${e.snapshot_path?'<a href="'+e.snapshot_path+'" target="_blank">📷</a>':'-'}</td></tr>`).join('');});}
+function loadAlarms(){API('/parent/alarms?parentId='+document.getElementById('alm-pid').value).then(r=>{const t=document.getElementById('alm-list');if(r.result!=='ok'||!r.data||!r.data.length){t.innerHTML='<tr><td colspan="3" class="empty">暂无告警</td></tr>';return;}t.innerHTML=r.data.map(e=>`<tr><td>${e.alarm_time||'-'}</td><td><span class="tag tag-err">${e.alarm_type||'-'}</span></td><td>${e.remark||'-'}</td></tr>`).join('');});}
+loadArrival();loadAuthList();
+</script>
+
+<!-- 先设置模块，再加载安安宝 -->
+<script>
+    window._currentModule = 'parent';
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            document.dispatchEvent(new CustomEvent('ananbao3d:state', { detail: 'pickup' }));
+        }, 1000);
+    });
+</script>
+<!-- 加载 Three.js 和 ananbao3d.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="/js/ananbao3d.js?v=20260711"></script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+/* 安安宝3D容器 - 透明无框 */
+.ananbao3d-wrapper {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 300px;
+    height: 360px;
+    z-index: 9998;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    user-select: none;
+    touch-action: none;
+    overflow: visible !important;
+}
+
+/* 拖拽手柄 */
+.ananbao3d-drag-handle {
+    position: absolute;
+    top: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 18px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    border-radius: 30px;
+    border: 1.5px solid rgba(248, 187, 208, 0.5);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    cursor: grab;
+    z-index: 9999;
+    font-family: 'Baloo 2', 'Comic Sans MS', cursive;
+    font-size: 13px;
+    color: rgba(60, 60, 60, 0.7);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.ananbao3d-drag-handle:hover {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #F8BBD0;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+    color: #333;
+}
+.ananbao3d-drag-handle.dragging {
+    cursor: grabbing;
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #F06292;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    transform: translateX(-50%) scale(0.96);
+}
+.ananbao3d-drag-handle .icon { font-size: 16px; line-height: 1; }
+.ananbao3d-drag-handle .text { pointer-events: none; }
+.ananbao3d-drag-handle .hint { font-size: 11px; opacity: 0.5; }
+
+.ananbao3d-wrapper canvas {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 20px;
+    display: block;
+    background: transparent;
+}
+
+/* 日常对话气泡 - 使用伪元素尖头 */
+.ananbao3d-bubble {
+    position: fixed;
+    background: #ffffff;
+    padding: 12px 20px;
+    border-radius: 24px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.10);
+    font-family: 'Baloo 2', 'Comic Sans MS', cursive;
+    font-size: 18px;
+    color: #333;
+    max-width: 260px;
+    min-width: 80px;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+    border: 2px solid #F8BBD0;
+    text-align: center;
+    white-space: normal;
+    word-break: break-word;
+    z-index: 9999;
+}
+.ananbao3d-bubble.show {
+    opacity: 1;
+    transform: scale(1);
+}
+/* 尖头 - 通过伪元素 */
+.ananbao3d-bubble::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-color: transparent;
+    z-index: 2;
+    transition: all 0.3s ease;
+}
+/* 默认无尖头，由JS动态添加类控制方向 */
+.ananbao3d-bubble.arrow-top::after {
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 12px 12px 0 12px;
+    border-top-color: #ffffff;
+}
+.ananbao3d-bubble.arrow-bottom::after {
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 0 12px 12px 12px;
+    border-bottom-color: #ffffff;
+}
+.ananbao3d-bubble.arrow-left::after {
+    right: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-width: 12px 0 12px 12px;
+    border-left-color: #ffffff;
+}
+.ananbao3d-bubble.arrow-right::after {
+    left: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-width: 12px 12px 12px 0;
+    border-right-color: #ffffff;
+}
+/* 尖头边框（外边框）使用伪元素before，但为了简单，我们使用box-shadow模拟边框效果 */
+.ananbao3d-bubble::before {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-color: transparent;
+    z-index: 1;
+}
+/* 同样根据方向设置before，大小比after大2px，颜色为边框色 */
+.ananbao3d-bubble.arrow-top::before {
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 14px 14px 0 14px;
+    border-top-color: #F8BBD0;
+}
+.ananbao3d-bubble.arrow-bottom::before {
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 0 14px 14px 14px;
+    border-bottom-color: #F8BBD0;
+}
+.ananbao3d-bubble.arrow-left::before {
+    right: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-width: 14px 0 14px 14px;
+    border-left-color: #F8BBD0;
+}
+.ananbao3d-bubble.arrow-right::before {
+    left: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-width: 14px 14px 14px 0;
+    border-right-color: #F8BBD0;
+}
+
+/* AI聊天面板 */
+.ananbao-chat-panel {
+    position: fixed;
+    z-index: 10000;
+    width: 340px;
+    max-height: 50vh;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(10px);
+    border-radius: 24px 24px 12px 24px;
+    box-shadow: 0 12px 48px rgba(0,0,0,0.12);
+    border: 2px solid #F8BBD0;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: 'Baloo 2', 'Comic Sans MS', cursive;
+}
+.ananbao-chat-panel.open { display: flex; }
+.ananbao-chat-header {
+    background: linear-gradient(135deg, #F06292, #BA68C8);
+    padding: 10px 18px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+.ananbao-chat-header .close-btn {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 24px;
+    cursor: pointer;
+}
+.ananbao-chat-messages {
+    flex: 1;
+    padding: 12px 16px;
+    overflow-y: auto;
+    max-height: 30vh;
+    min-height: 100px;
+    background: #FAFAFA;
+    display: flex;
+    flex-direction: column;
+}
+.ananbao-chat-messages .msg {
+    margin-bottom: 8px;
+    padding: 8px 14px;
+    border-radius: 18px;
+    max-width: 85%;
+    word-wrap: break-word;
+    font-size: 16px;
+    line-height: 1.4;
+}
+.ananbao-chat-messages .msg.user {
+    background: #E8EAF6;
+    color: #1A237E;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+.ananbao-chat-messages .msg.ananbao {
+    background: #FCE4EC;
+    color: #4A148C;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+.ananbao-chat-input {
+    display: flex;
+    padding: 8px 12px;
+    background: #fff;
+    border-top: 1px solid #F3E5F5;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.ananbao-chat-input input {
+    flex: 1;
+    border: 2px solid #F3E5F5;
+    border-radius: 30px;
+    padding: 6px 14px;
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+}
+.ananbao-chat-input input:focus { border-color: #BA68C8; }
+.ananbao-chat-input button {
+    background: linear-gradient(135deg, #F06292, #BA68C8);
+    border: none;
+    border-radius: 30px;
+    padding: 6px 18px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+}
+.ananbao-chat-input button:disabled { opacity: 0.5; }

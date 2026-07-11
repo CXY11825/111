@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>保安监控台</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/ananbao3d.css">
+<style>
+body { background: linear-gradient(135deg, #e74c3c08, #c0392b08, #FFF8F2); min-height:100vh; }
+.header { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+.welcome { text-align: center; padding: 40px 20px 30px; }
+.welcome .icon { font-size: 60px; }
+.welcome h2 { font-size: 24px; color: var(--text); margin: 10px 0 4px; }
+.welcome p { color: var(--text-dim); font-size: 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; max-width: 1000px; margin: 0 auto; padding: 0 28px 40px; }
+.module-card { background: var(--card-bg); border-radius: 16px; padding: 32px 28px; box-shadow: 0 4px 24px rgba(139,115,85,0.08); border: 1px solid var(--border); text-decoration: none; color: var(--text); transition: all 0.3s; display: block; }
+.module-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(139,115,85,0.14); border-color: var(--warm); }
+.module-card .m-icon { font-size: 44px; margin-bottom: 14px; }
+.module-card .m-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.module-card .m-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; margin-bottom: 16px; }
+.module-card .m-btn { display: inline-block; padding: 10px 24px; border-radius: 10px; background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff; font-weight: 700; font-size: 14px; }
+.module-card.pickup .m-btn { background: linear-gradient(135deg, #FF8C42, #FFAA6E); }
+.module-card.danger .m-btn { background: linear-gradient(135deg, #fa709a, #fee140); }
+.module-card.fence .m-btn { background: linear-gradient(135deg, #30cfd0, #330867); }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>👮 保安监控台</h1>
+  <a href="/login.html" style="color:#fff;text-decoration:none;">← 返回登录</a>
+</div>
+<div class="welcome">
+  <div class="icon">👮</div>
+  <h2>欢迎，保安！</h2>
+  <p>选择以下模块进入完整功能页面</p>
+</div>
+<div class="cards">
+  <a href="/pickup.html" class="module-card pickup">
+    <div class="m-icon">🚸</div>
+    <div class="m-title">接送安全系统</div>
+    <div class="m-desc">孩子签到 · 家长接送 · 黑名单告警 · 接送记录 · 关系管理</div>
+    <span class="m-btn">进入模块 →</span>
+  </a>
+  <a href="/danger.html" class="module-card danger">
+    <div class="m-icon">⚠️</div>
+    <div class="m-title">危险区域逗留检测</div>
+    <div class="m-desc">区域入侵 · 逗留超时告警 · 实时监控 · 人数统计 · 告警处置</div>
+    <span class="m-btn">进入模块 →</span>
+  </a>
+  <a href="/fence.html" class="module-card fence">
+    <div class="m-icon">🏗️</div>
+    <div class="m-title">围栏攀爬检测</div>
+    <div class="m-desc">围栏监测 · 攀爬告警 · 防误报 · 防区管理 · 入侵事件</div>
+    <span class="m-btn">进入模块 →</span>
+  </a>
+</div>
+
+<!-- 先设置模块，再加载安安宝 -->
+<script>
+    window._currentModule = 'security';
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            document.dispatchEvent(new CustomEvent('ananbao3d:state', { detail: 'idle' }));
+        }, 1000);
+    });
+</script>
+<!-- 加载 Three.js 和 ananbao3d.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="/js/ananbao3d.js?v=20260711"></script>
+</body>
+</html>

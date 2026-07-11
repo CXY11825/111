@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>围栏攀爬安防系统</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0a0e17;color:#e0e0e0;min-height:100vh;overflow:hidden}
+.login-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#0a1628 0%,#0f3460 40%,#1a1a2e 100%);z-index:9999;display:flex;align-items:center;justify-content:center}
+.login-box{background:rgba(20,27,45,0.95);border:1px solid #1e2a3a;border-radius:16px;padding:40px 36px;width:400px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.login-box h2{font-size:26px;margin-bottom:4px;letter-spacing:2px}
+.login-box .sub{color:#8A94A7;font-size:13px;margin-bottom:28px}
+.login-box input{width:100%;padding:12px 14px;background:#0a0e17;border:1px solid #2a3a4a;border-radius:8px;color:#fff;font-size:14px;margin-bottom:12px;outline:none;transition:border .2s}
+.login-box input:focus{border-color:#0f3460}
+.login-box input::placeholder{color:#555}
+.role-tabs{display:flex;gap:6px;margin-bottom:20px}
+.role-tab{flex:1;padding:10px 6px;border:2px solid #2a3a4a;border-radius:8px;cursor:pointer;font-size:13px;color:#8A94A7;transition:all .2s;text-align:center}
+.role-tab:hover{border-color:#0f3460;color:#fff}
+.role-tab.active{border-color:#0f3460;background:rgba(15,52,96,.3);color:#fff;font-weight:600}
+.role-tab .icon{font-size:24px;display:block;margin-bottom:2px}
+.btn-login{width:100%;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,#0f3460,#1a5276);color:#fff;transition:all .2s}
+.btn-login:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(15,52,96,.4)}
+.login-hint{margin-top:16px;font-size:11px;color:#666}.login-hint b{color:#8A94A7}
+.header{background:linear-gradient(135deg,#0f3460,#16213e);padding:12px 32px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e74c3c;flex-wrap:wrap;gap:8px}
+.header h1{font-size:22px;letter-spacing:1px}
+.header .info{display:flex;gap:16px;align-items:center;font-size:13px;flex-wrap:wrap}
+.role-tag{padding:4px 14px;border-radius:16px;font-size:12px;font-weight:600}
+.role-guard{background:rgba(231,76,60,.2);color:#e74c3c}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px}
+.dot.green{background:#2ecc71;box-shadow:0 0 8px #2ecc71}
+.dot.red{background:#e74c3c;box-shadow:0 0 8px #e74c3c;animation:pulse 1.5s infinite}
+.dot.gray{background:#666}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.main{padding:24px 32px;max-width:1400px;margin:0 auto;overflow-y:auto;height:calc(100vh - 57px)}
+.cards{display:grid;gap:16px}.cards-3{grid-template-columns:repeat(3,1fr)}.cards-2{grid-template-columns:repeat(2,1fr)}
+.card{background:#141b2d;border-radius:12px;padding:20px;border:1px solid #1e2a3a}
+.card h3{font-size:15px;color:#8A94A7;margin-bottom:12px;letter-spacing:1px}
+.stat-big{font-size:48px;font-weight:700;color:#fff}.stat-label{font-size:13px;color:#8A94A7;margin-top:4px}
+.btn{padding:10px 24px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-arm{background:#e74c3c;color:#fff}.btn-arm:hover{background:#c0392b;transform:translateY(-1px)}
+.btn-disarm{background:#2ecc71;color:#fff}.btn-disarm:hover{background:#27ae60;transform:translateY(-1px)}
+.btn-sm{background:#1e2a3a;color:#8A94A7;border:1px solid #2a3a4a;padding:6px 14px;font-size:12px;border-radius:6px;cursor:pointer}
+.btn-sm:hover{background:#2a3a4a;color:#fff}
+.btn-xs{padding:4px 8px;border:none;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;margin:2px}
+.btn-xs-arm{background:#e74c3c;color:#fff}.btn-xs-arm:hover{background:#c0392b}
+.btn-xs-disarm{background:#2ecc71;color:#fff}.btn-xs-disarm:hover{background:#27ae60}
+.btn-back{background:transparent;border:1px solid rgba(255,255,255,.2);color:#8A94A7;padding:4px 12px;border-radius:6px;font-size:11px;cursor:pointer;text-decoration:none;margin-right:8px}
+.btn-back:hover{background:rgba(255,255,255,.1);color:#fff}
+.zone-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.zone-card{background:#141b2d;border:2px solid #1e2a3a;border-radius:12px;padding:16px;text-align:center;transition:all .3s}
+.zone-card.alert{border-color:#e74c3c!important;background:#1a0a0a!important;animation:alertBorder 1s infinite}
+@keyframes alertBorder{0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,.4)}50%{box-shadow:0 0 0 12px rgba(231,76,60,0)}}
+.zone-icon{font-size:36px;margin-bottom:6px}.zone-name{font-size:16px;font-weight:700;margin-bottom:2px}
+.zone-device{font-size:11px;color:#666;margin-bottom:6px}.zone-status{font-size:11px;margin-top:4px;padding:3px 10px;border-radius:20px;display:inline-block}
+.zone-actions{margin-top:8px}
+.bind-sel{background:#0a0e17;border:1px solid #2a3a4a;color:#e0e0e0;border-radius:6px;padding:4px 8px;font-size:11px;width:100%;margin-top:6px;outline:none}
+.bind-sel:focus{border-color:#0f3460}
+.device-mgmt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.device-mgmt input{width:100px;padding:4px 8px;background:#0a0e17;border:1px solid #2a3a4a;color:#e0e0e0;border-radius:4px;font-size:11px;outline:none}
+.device-mgmt input:focus{border-color:#0f3460}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 8px;border-bottom:1px solid #1e2a3a;color:#8A94A7;font-weight:500}
+td{padding:10px 8px;border-bottom:1px solid #1a1a2e}
+.badge{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-red{background:rgba(231,76,60,.2);color:#e74c3c}.badge-green{background:rgba(46,204,113,.2);color:#2ecc71}
+.badge-yellow{background:rgba(243,156,18,.2);color:#f39c12}.badge-gray{background:rgba(100,100,100,.2);color:#888}
+.toast{position:fixed;top:20px;right:20px;background:#e74c3c;color:#fff;padding:14px 24px;border-radius:10px;font-weight:600;z-index:9999;animation:slideIn .3s ease;box-shadow:0 8px 32px rgba(231,76,60,.4)}
+.toast-green{background:#2ecc71}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.hidden{display:none!important}.disabled{pointer-events:none;opacity:.5;cursor:not-allowed}
+#arm-indicator{font-size:16px;font-weight:700}.armed-text{color:#e74c3c}.disarmed-text{color:#2ecc71}
+@media(max-width:768px){.cards-3,.cards-2,.zone-grid{grid-template-columns:1fr}.header{flex-direction:column;gap:8px}}
+</style>
+<link rel="stylesheet" href="css/ananbao3d.css">
+</head>
+<body>
+<div id="login-overlay" class="login-overlay">
+    <div class="login-box">
+        <h2>🚧 围栏攀爬安防系统</h2>
+        <p class="sub">幼儿园围墙安全监控平台</p>
+        <div class="role-tabs">
+            <div class="role-tab active" data-role="guard" onclick="selectRole('guard',this)"><span class="icon">👮</span>保安</div>
+        </div>
+        <input type="text" id="login-user" placeholder="用户名" value="guard1">
+        <input type="password" id="login-pass" placeholder="密码" value="123456">
+        <p id="login-error" style="color:#e74c3c;font-size:13px;min-height:20px;"></p>
+        <button class="btn-login" onclick="doLogin()">登 录</button>
+        <div class="login-hint">演示账号: <b>guard1 / 123456</b></div>
+    </div>
+</div>
+
+<div id="main-app" class="hidden">
+<div class="header">
+    <h1>🚧 围栏攀爬安防系统</h1>
+    <div class="info">
+        <span id="user-display"></span>
+        <span id="role-tag" class="role-tag"></span>
+        <span><span id="arm-dot" class="dot gray"></span><span id="arm-indicator">--</span></span>
+        <span style="color:#8A94A7;font-size:12px" id="clock">--</span>
+        <a href="/security.html" class="btn-back">← 返回保安台</a>
+    </div>
+</div>
+<div class="main">
+    <div class="cards cards-3" style="margin-bottom:16px">
+        <div class="card" style="text-align:center"><h3>🛡 系统布防状态</h3><div class="stat-big" id="arm-status-text">--</div><div class="stat-label" id="arm-source-text"></div></div>
+        <div class="card" style="text-align:center"><h3>🔧 全局控制</h3><div style="margin-top:8px"><button class="btn btn-arm" onclick="doGlobalArm()" id="btn-arm">🔒 全局布防</button><button class="btn btn-disarm hidden" onclick="doGlobalDisarm()" id="btn-disarm">🔓 全局撤防</button></div><div class="stat-label" style="margin-top:8px">布防后传感器触发即报警</div></div>
+        <div class="card" style="text-align:center"><h3>📊 今日统计</h3><div class="stat-big" id="stat-total">0</div><div class="stat-label">入侵事件总数</div><div style="margin-top:8px;font-size:13px">真实入侵: <b style="color:#e74c3c" id="stat-real">0</b> 误报: <b style="color:#f39c12" id="stat-false">0</b></div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+        <h3>🗺 防区设备绑定 <span style="font-size:11px;color:#666;">（下拉选择围栏设备的硬件ID → 保存到数据库）</span></h3>
+        <div class="zone-grid" id="zone-grid"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+        <h3>📡 围栏设备管理 <span style="font-size:11px;color:#666;">（独立于系统设备表，专用于围栏系统）</span></h3>
+        <div class="device-mgmt">
+            <input type="text" id="fdev-name" placeholder="名称（如东围墙红外）">
+            <input type="text" id="fdev-sn" placeholder="编号(可选)">
+            <input type="number" id="fdev-hwid" placeholder="硬件设备ID" style="width:80px;">
+            <button class="btn-sm" onclick="addFenceDevice()">+ 添加</button>
+            <span style="font-size:11px;color:#666;margin-left:8px;" id="fdev-count"></span>
+            <span style="font-size:10px;color:#f39c12;margin-left:8px;">⚠ 硬件设备ID = 硬件MQTT上报的device_id（如你的硬件是1就填1）</span>
+        </div>
+        <table style="margin-top:8px;">
+            <thead><tr><th>ID</th><th>名称</th><th>编号</th><th>硬件设备ID</th><th>创建时间</th><th>操作</th></tr></thead>
+            <tbody id="fdev-tbody"><tr><td colspan="6" style="color:#666;">加载中...</td></tr></tbody>
+        </table>
+    </div>
+
+    <div class="cards cards-2">
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>📋 最近入侵事件</h3><select onchange="loadEvents()" id="event-filter" style="background:#1e2a3a;color:#e0e0e0;border:1px solid #2a3a4a;border-radius:6px;padding:6px 12px;font-size:12px"><option value="">全部类型</option><option value="intrusion">真实入侵</option><option value="false_alarm">误报过滤</option></select></div><table><thead><tr><th>时间</th><th>防区</th><th>类型</th><th>详情</th><th>操作</th></tr></thead><tbody id="event-tbody"></tbody></table></div>
+        <div class="card"><h3>📊 防区统计 (近30天)</h3><table><thead><tr><th>防区</th><th>总数</th><th>真实</th><th>误报</th><th>最后触发</th></tr></thead><tbody id="stats-tbody"></tbody></table></div>
+    </div>
+</div>
+</div>
+<div id="toast-container"></div>
+
+<script>
+var USER=null,ROLE='guard',armed=false;
+var zoneBindings=[], fenceDevices=[];
+
+function selectRole(r,el){document.querySelectorAll('.role-tab').forEach(function(t){t.classList.remove('active')});el.classList.add('active');ROLE=r}
+function doLogin(){
+    var user=document.getElementById('login-user').value.trim();
+    var pass=document.getElementById('login-pass').value.trim();
+    var err=document.getElementById('login-error');
+    if(!user||!pass){err.textContent='请输入用户名和密码';return}
+    USER={name:'保安'+user,role:'guard'};err.textContent='';
+    document.getElementById('login-overlay').classList.add('hidden');
+    document.getElementById('main-app').classList.remove('hidden');
+    document.body.style.overflow='auto';
+    document.getElementById('user-display').textContent=USER.name;
+    document.getElementById('role-tag').textContent='保安';
+    document.getElementById('role-tag').className='role-tag role-guard';
+    updateClock();setInterval(updateClock,1000);
+    fetch('/api/activeModule?module=fence');
+    loadAllData();setInterval(loadAllData,5000);
+}
+function doLogout(){USER=null;document.getElementById('login-overlay').classList.remove('hidden');document.getElementById('main-app').classList.add('hidden');document.body.style.overflow='hidden'}
+function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleString('zh-CN')}
+
+async function loadAllData(){await Promise.all([loadArmStatus(),loadBindings(),loadFenceDevices(),loadEvents(),loadStats()])}
+
+async function loadArmStatus(){
+    try{
+        var r=await (await fetch('/fence/armStatus')).json();
+        if(r.result!=='ok')return;armed=r.armed;
+        document.getElementById('arm-status-text').textContent=armed?'🔒 布防中':'🔓 撤防中';
+        document.getElementById('arm-indicator').textContent=armed?'布防中':'撤防中';
+        var dot=document.getElementById('arm-dot');
+        dot.className='dot'+(armed?' red':' green');
+        document.getElementById('btn-arm').classList.toggle('hidden',armed);
+        document.getElementById('btn-disarm').classList.toggle('hidden',!armed);
+        document.getElementById('arm-source-text').textContent='来源: '+(r.source||'--');
+    }catch(e){}
+}
+
+async function loadBindings(){
+    try{
+        var r=await (await fetch('/fence/zoneBindings')).json();
+        if(r.result==='ok')zoneBindings=r.data||[];
+    }catch(e){}
+    renderZoneCards();
+}
+
+async function loadFenceDevices(){
+    try{
+        var r=await (await fetch('/fence/devices')).json();
+        if(r.result==='ok')fenceDevices=r.data||[];
+    }catch(e){}
+    renderFenceDeviceTable();
+    renderZoneCards();
+}
+
+function renderFenceDeviceTable(){
+    var tb=document.getElementById('fdev-tbody');
+    document.getElementById('fdev-count').textContent='共 '+fenceDevices.length+' 个设备';
+    if(!fenceDevices.length){tb.innerHTML='<tr><td colspan="6" style="color:#666;">暂无设备，请添加</td></tr>';return}
+    tb.innerHTML=fenceDevices.map(function(d){
+        return '<tr><td>'+d.id+'</td><td>'+esc(d.device_name)+'</td><td>'+esc(d.device_sn||'-')+'</td><td><b>'+ (d.hardware_device_id||'未设置') +'</b></td><td>'+fmt(d.created_at)+'</td><td><button class="btn-xs btn-xs-arm" onclick="deleteFenceDevice('+d.id+')">删除</button></td></tr>';
+    }).join('');
+}
+
+function renderZoneCards(){
+    var grid=document.getElementById('zone-grid');
+    if(!zoneBindings.length){grid.innerHTML='<p style="color:#666;">加载中...</p>';return}
+    grid.innerHTML=zoneBindings.map(function(z){
+        var dv=z.device_id||'';
+        var st=armed?'监控中':'待命',sc=armed?'badge-red':'badge-green';
+        var selHtml='<select class="bind-sel" data-zone="'+z.zone_id+'" onchange="saveBinding(this)"><option value="">未绑定</option>';
+        fenceDevices.forEach(function(d){
+            var hwid=d.hardware_device_id||d.id;
+            var sel=(hwid===dv)?' selected':'';
+            selHtml+='<option value="'+hwid+'"'+sel+'>HW#'+hwid+' - '+esc(d.device_name)+'</option>';
+        });
+        selHtml+='</select>';
+        var dName=dv?'硬件设备#'+dv:'未绑定设备';
+        return '<div class="zone-card"><div class="zone-icon">🚧</div><div class="zone-name">防区'+z.zone_id+': '+z.zone_name+'</div><div class="zone-device">'+dName+'</div>'+selHtml+'<div class="zone-actions"><button class="btn-xs btn-xs-arm" onclick="zoneArm('+z.zone_id+')">🔒 布防</button><button class="btn-xs btn-xs-disarm" onclick="zoneDisarm('+z.zone_id+')">🔓 撤防</button></div><div class="zone-status '+sc+'">'+st+'</div></div>';
+    }).join('');
+}
+
+async function saveBinding(sel){
+    var zoneId=parseInt(sel.getAttribute('data-zone'));
+    var deviceId=sel.value?parseInt(sel.value):null;
+    var zn=zoneBindings.find(function(z){return z.zone_id===zoneId});
+    var zoneName=zn?zn.zone_name:'防区'+zoneId;
+    try{
+        var r=await(await fetch('/fence/updateBinding',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({zone_id:zoneId,zone_name:zoneName,device_id:deviceId})})).json();
+        showToast(r.result==='ok'?'✅ 绑定已更新 (硬件ID='+deviceId+')':'❌ 绑定失败',r.result==='ok');
+        if(r.result==='ok')loadBindings();
+    }catch(e){showToast('❌ 请求失败',false)}
+}
+
+async function addFenceDevice(){
+    var name=document.getElementById('fdev-name').value.trim();
+    var sn=document.getElementById('fdev-sn').value.trim();
+    var hwid=document.getElementById('fdev-hwid').value.trim();
+    if(!name){showToast('请输入设备名称',false);return}
+    try{
+        var body={device_name:name,device_sn:sn};
+        if(hwid)body.hardware_device_id=parseInt(hwid);
+        var r=await(await fetch('/fence/addDevice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+        showToast(r.result==='ok'?'✅ 设备已添加':'❌ '+r.msg,r.result==='ok');
+        if(r.result==='ok'){document.getElementById('fdev-name').value='';document.getElementById('fdev-sn').value='';document.getElementById('fdev-hwid').value='';loadFenceDevices();}
+    }catch(e){showToast('❌ 请求失败',false)}
+}
+
+async function deleteFenceDevice(id){
+    if(!confirm('确定删除该设备？'))return;
+    try{
+        var r=await(await fetch('/fence/deleteDevice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})})).json();
+        showToast(r.result==='ok'?'✅ 已删除':'❌ '+r.msg,r.result==='ok');
+        if(r.result==='ok')loadFenceDevices();
+    }catch(e){showToast('❌ 请求失败',false)}
+}
+
+async function doGlobalArm(){await fetch('/fence/arm',{method:'POST'});loadAllData()}
+async function doGlobalDisarm(){await fetch('/fence/disarm',{method:'POST'});loadAllData()}
+function zoneArm(zoneId){doGlobalArm()}
+function zoneDisarm(zoneId){doGlobalDisarm()}
+
+async function loadEvents(){
+    var filter=document.getElementById('event-filter').value,params='?limit=20';
+    if(filter)params+='&type='+filter;
+    try{
+        var r=await (await fetch('/fence/events'+params)).json(),list=r.data||[],tb=document.getElementById('event-tbody');
+        if(list.length===0){tb.innerHTML='<tr><td colspan="5" style="color:#666;">暂无入侵事件</td></tr>';return}
+        tb.innerHTML=list.map(function(e){
+            var isFake=e.event_type==='false_alarm'||e.is_merged===1;
+            var tp=isFake?'<span class="badge badge-yellow">⚠ 误报</span>':'<span class="badge badge-red">🚨 入侵</span>';
+            var ac=e.is_resolved===1?'<span class="badge badge-gray">已处理</span>':'<button class="btn-sm" onclick="doResolve('+e.id+')">标记处理</button>';
+            return '<tr><td>'+fmt(e.created_at)+'</td><td>'+(e.zone_name||'防区'+e.zone_id)+'</td><td>'+tp+'</td><td style="font-size:11px;color:#888;">'+(e.is_merged?'合并x'+(e.merge_count||1):'硬件设备#'+(e.device_id||'--'))+'</td><td>'+ac+'</td></tr>';
+        }).join('');
+        document.getElementById('stat-total').textContent=list.length;
+    }catch(e){}
+}
+
+async function loadStats(){
+    try{
+        var r=await (await fetch('/fence/stats?days=30')).json(),list=r.data||[];
+        var total=0,real=0,fa=0;list.forEach(function(s){total+=s.total;real+=s.real_intrusions;fa+=s.false_alarms});
+        document.getElementById('stat-real').textContent=real;document.getElementById('stat-false').textContent=fa;
+        var tb=document.getElementById('stats-tbody');
+        if(list.length===0){tb.innerHTML='<tr><td colspan="5" style="color:#666;">暂无数据</td></tr>';return}
+        tb.innerHTML=list.map(function(s){return'<tr><td>'+esc(s.zone_name||'防区'+s.zone_id)+'</td><td><b>'+s.total+'</b></td><td><span class="badge badge-red">'+s.real_intrusions+'</span></td><td><span class="badge badge-yellow">'+s.false_alarms+'</span></td><td>'+fmt(s.last_trigger)+'</td></tr>'}).join('');
+    }catch(e){}
+}
+
+async function doResolve(id){await fetch('/fence/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventId:id})});loadEvents()}
+
+function esc(s){if(!s)return'';return s.replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>')}
+function fmt(s){if(!s)return'-';try{return new Date(s).toLocaleString('zh-CN')}catch(e){return s}}
+
+function showToast(msg,isGreen){
+    var el=document.createElement('div');el.className='toast';
+    if(isGreen)el.classList.add('toast-green');
+    el.textContent=msg;document.getElementById('toast-container').appendChild(el);
+    setTimeout(function(){el.remove()},3000);
+}
+
+doLogin();
+</script>
+
+<!-- 先设置模块，再加载安安宝 -->
+<script>
+    window._currentModule = 'fence';
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            document.dispatchEvent(new CustomEvent('ananbao3d:state', { detail: 'alarm' }));
+        }, 1000);
+    });
+    // 监听入侵事件切换状态（保留原有逻辑）
+    (function() {
+        const origLoadEvents = window.loadEvents;
+        if (origLoadEvents) {
+            window.loadEvents = function() {
+                origLoadEvents();
+                const tbody = document.getElementById('event-tbody');
+                if (tbody) {
+                    const rows = tbody.querySelectorAll('tr');
+                    let hasIntrusion = false;
+                    rows.forEach(row => {
+                        const cells = row.querySelectorAll('td');
+                        if (cells.length >= 3 && cells[2].textContent.includes('入侵')) {
+                            hasIntrusion = true;
+                        }
+                    });
+                    document.dispatchEvent(new CustomEvent('ananbao3d:state', { 
+                        detail: hasIntrusion ? 'alarm' : 'idle' 
+                    }));
+                }
+            };
+        }
+        setTimeout(function() {
+            const tbody = document.getElementById('event-tbody');
+            if (tbody) {
+                const rows = tbody.querySelectorAll('tr');
+                let hasIntrusion = false;
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length >= 3 && cells[2].textContent.includes('入侵')) {
+                        hasIntrusion = true;
+                    }
+                });
+                document.dispatchEvent(new CustomEvent('ananbao3d:state', { 
+                    detail: hasIntrusion ? 'alarm' : 'idle' 
+                }));
+            }
+        }, 2000);
+    })();
+</script>
+<!-- 加载 Three.js 和 ananbao3d.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="/js/ananbao3d.js?v=20260711"></script>
+</body>
+</html>

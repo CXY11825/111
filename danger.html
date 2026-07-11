@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>危险区域逗留系统</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ananbao3d.css">
+    <style>
+        .danger-layout { display: flex; min-height: calc(100vh - 64px); }
+        .danger-sidebar { width: 200px; background: #1e293b; color: #fff; padding: 16px 0; }
+        .danger-sidebar button { display: block; width: 100%; padding: 14px 20px; background: transparent; border: none; color: #cbd5e1; text-align: left; cursor: pointer; font-size: 14px; }
+        .danger-sidebar button:hover, .danger-sidebar button.active { background: #334155; color: #fff; }
+        .danger-main { flex: 1; padding: 20px; background: #f1f5f9; overflow: auto; }
+        .danger-card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
+        .danger-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+        .stat-box { text-align: center; }
+        .stat-box .num { font-size: 32px; font-weight: 700; color: #2563eb; }
+        .stat-box .label { color: #64748b; font-size: 13px; margin-top: 4px; }
+        .danger-header { background: #1e293b; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+        .danger-header h1 { font-size: 18px; margin: 0; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-warn { background: #fef3c7; color: #92400e; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .zone-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+        .zone-card { border-left: 4px solid #2563eb; padding: 14px; background: #f8fafc; border-radius: 8px; }
+        .zone-card.danger { border-left-color: #dc2626; }
+        .zone-card.waterside { border-left-color: #0ea5e9; }
+        .zone-card.windowsill { border-left-color: #f59e0b; }
+        .login-layer { max-width: 400px; margin: 80px auto; background: #fff; padding: 32px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .hidden { display: none !important; }
+        .device-mgmt { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+        .device-mgmt input { padding: 4px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; }
+        .btn-xs { padding: 3px 8px; border: none; border-radius: 4px; font-size: 11px; cursor: pointer; }
+        .btn-xs-del { background: #dc2626; color: #fff; }
+        .btn-xs-add { background: #2563eb; color: #fff; }
+        .bind-sel { padding: 2px 4px; border: 1px solid #ccc; border-radius: 4px; font-size: 11px; width: 90px; }
+    </style>
+</head>
+<body>
+
+<!-- 登录层 -->
+<div id="login-layer" class="login-layer">
+    <div class="login-icon" style="text-align:center;font-size:48px;">⚠️</div>
+    <h2 style="text-align:center;">危险区域逗留系统</h2>
+    <p class="subtitle" style="text-align:center;color:#888;">Danger Area Detection System</p>
+    <form id="login-form">
+        <div class="form-group"><label>用户名</label><input type="text" id="login-username" required class="input-field"></div>
+        <div class="form-group"><label>密码</label><input type="password" id="login-password" required class="input-field"></div>
+        <button type="submit" class="btn-primary" style="width:100%;">登 录</button>
+        <p id="login-error" class="error-msg" style="color:#e74c3c;text-align:center;margin-top:10px;"></p>
+    </form>
+</div>
+
+<!-- 控制台 -->
+<div id="app-layer" class="hidden">
+    <div class="danger-header">
+        <h1>⚠️ 危险区域逗留系统</h1>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <span id="current-user" style="margin-right:12px;"></span>
+            <span id="role-badge" class="role-badge" style="margin-right:12px;"></span>
+            <a href="/security.html" class="btn-small" style="text-decoration:none;">← 返回保安台</a>
+        </div>
+    </div>
+    <div class="danger-layout">
+        <div class="danger-sidebar">
+            <button class="nav-btn active" data-target="page-overview">📊 实时总览</button>
+            <button class="nav-btn" data-target="page-timeline">⏱ 进入时间线</button>
+            <button class="nav-btn" data-target="page-alarms">🚨 告警管理</button>
+            <button class="nav-btn" data-target="page-stats">📈 高频统计</button>
+            <button class="nav-btn" data-target="page-config">⚙️ 区域配置</button>
+        </div>
+        <div class="danger-main">
+
+            <!-- 实时总览 -->
+            <div id="page-overview" class="content-page">
+                <div class="danger-card">
+                    <h3>实时状态</h3>
+                    <div class="danger-stats" style="margin-top:12px;">
+                        <div class="stat-box"><div class="num" id="stat-active-zones">0</div><div class="label">活跃区域</div></div>
+                        <div class="stat-box"><div class="num" id="stat-today-alarms">0</div><div class="label">今日告警</div></div>
+                        <div class="stat-box"><div class="num" id="stat-total-enter">0</div><div class="label">今日进入人次</div></div>
+                        <div class="stat-box"><div class="num" id="stat-online">●</div><div class="label">系统状态</div></div>
+                    </div>
+                </div>
+                <div class="danger-card">
+                    <h3>区域实时人数</h3>
+                    <div id="zone-occupancy" class="zone-grid" style="margin-top:12px;"><p class="hint-text">加载中...</p></div>
+                </div>
+                <div class="danger-card">
+                    <h3>最近动态</h3>
+                    <table class="data-table" style="margin-top:12px;">
+                        <thead><tr><th>时间</th><th>设备</th><th>区域</th><th>事件</th><th>详情</th></tr></thead>
+                        <tbody id="overview-events"><tr><td colspan="5">暂无动态</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 进入时间线 -->
+            <div id="page-timeline" class="content-page hidden">
+                <div class="danger-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                        <h3>区域进入时间线</h3>
+                        <select id="timeline-zone-filter" class="input-field" style="width:auto;"><option value="">全部区域</option></select>
+                    </div>
+                    <table class="data-table">
+                        <thead><tr><th>进入时间</th><th>离开时间</th><th>设备ID</th><th>区域</th><th>停留时长</th><th>事件类型</th></tr></thead>
+                        <tbody id="timeline-tbody"><tr><td colspan="6">暂无记录</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 告警管理 -->
+            <div id="page-alarms" class="content-page hidden">
+                <div class="danger-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                        <h3>告警记录</h3>
+                        <label style="font-size:13px;"><input type="checkbox" id="alarms-unresolved-only"> 只看未处理</label>
+                    </div>
+                    <table class="data-table">
+                        <thead><tr><th>时间</th><th>区域</th><th>设备</th><th>告警类型</th><th>等级</th><th>状态</th><th>操作</th></tr></thead>
+                        <tbody id="alarms-tbody"><tr><td colspan="7">暂无告警</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 高频统计 -->
+            <div id="page-stats" class="content-page hidden">
+                <div class="danger-card">
+                    <h3>高频区域统计</h3>
+                    <table class="data-table" style="margin-top:12px;">
+                        <thead><tr><th>日期</th><th>区域</th><th>进入次数</th><th>累计停留(秒)</th></tr></thead>
+                        <tbody id="stats-tbody"><tr><td colspan="4">暂无统计</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 区域配置 -->
+            <div id="page-config" class="content-page hidden">
+                <div class="danger-card">
+                    <h3>📡 危险区域设备管理 <span style="font-size:11px;color:#999;">（独立设备表，绑定硬件ID到区域）</span></h3>
+                    <div class="device-mgmt">
+                        <input type="text" id="ddev-name" placeholder="名称（如配电室红外）" style="width:140px;">
+                        <input type="text" id="ddev-sn" placeholder="编号(可选)" style="width:100px;">
+                        <input type="number" id="ddev-hwid" placeholder="硬件设备ID" style="width:90px;">
+                        <button class="btn-xs btn-xs-add" onclick="addDevice()">+ 添加</button>
+                        <span style="font-size:11px;color:#999;" id="ddev-count"></span>
+                    </div>
+                    <table class="data-table" style="margin-top:8px;">
+                        <thead><tr><th>ID</th><th>名称</th><th>编号</th><th>硬件设备ID</th><th>绑定区域</th><th>创建时间</th><th>操作</th></tr></thead>
+                        <tbody id="ddev-tbody"><tr><td colspan="7" style="color:#999;">加载中...</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="danger-card">
+                    <h3>区域配置 <span style="font-size:11px;color:#999;">（绑定设备后MQTT触发按硬件ID自动匹配区域）</span></h3>
+                    <table class="data-table" style="margin-top:12px;">
+                        <thead><tr><th>区域编号</th><th>名称</th><th>类型</th><th>开放时段</th><th>危险等级</th><th>感应阈值(秒)</th><th>启用</th><th>绑定设备</th><th>操作</th></tr></thead>
+                        <tbody id="config-tbody"><tr><td colspan="9">加载中...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="js/danger.js?v=3"></script>
+
+<!-- 先设置模块，再加载安安宝 -->
+<script>
+    window._currentModule = 'danger';
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            document.dispatchEvent(new CustomEvent('ananbao3d:state', { detail: 'danger' }));
+        }, 1000);
+    });
+    fetch('/api/activeModule?module=danger').catch(function(){});
+    // 原有告警监听代码（需保留）
+    (function() {
+        const origRefreshAlarms = window.refreshAlarms;
+        if (origRefreshAlarms) {
+            window.refreshAlarms = function() {
+                origRefreshAlarms();
+                const tbody = document.getElementById('alarms-tbody');
+                if (tbody) {
+                    const rows = tbody.querySelectorAll('tr');
+                    let hasUnresolved = false;
+                    rows.forEach(row => {
+                        const cells = row.querySelectorAll('td');
+                        if (cells.length >= 7 && cells[5].textContent.includes('未处理')) {
+                            hasUnresolved = true;
+                        }
+                    });
+                    document.dispatchEvent(new CustomEvent('ananbao3d:state', { 
+                        detail: hasUnresolved ? 'danger' : 'idle' 
+                    }));
+                }
+            };
+        }
+        setTimeout(function() {
+            if (document.getElementById('alarms-tbody')) {
+                const tbody = document.getElementById('alarms-tbody');
+                const rows = tbody.querySelectorAll('tr');
+                let hasUnresolved = false;
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length >= 7 && cells[5].textContent.includes('未处理')) {
+                        hasUnresolved = true;
+                    }
+                });
+                document.dispatchEvent(new CustomEvent('ananbao3d:state', { 
+                    detail: hasUnresolved ? 'danger' : 'idle' 
+                }));
+            }
+        }, 2000);
+    })();
+</script>
+<!-- 加载 Three.js 和 ananbao3d.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="/js/ananbao3d.js?v=20260711"></script>
+</body>
+</html>

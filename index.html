@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="no-js">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧安防系统 - 智能安防解决方案</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/solid.css">
+    <script src="https://unpkg.com/animejs@3.0.1/lib/anime.min.js"></script>
+    <script src="https://unpkg.com/scrollreveal@4.0.0/dist/scrollreveal.min.js"></script>
+    <style>
+        /* 微调：让官网和后台风格统一 */
+        .button-primary { background: linear-gradient(65deg, #0f3460 0, #1a5276 100%) !important; }
+        .button-primary:hover { background: linear-gradient(65deg, #1a3a6a 0, #1a5a8a 100%) !important; }
+        .site-header::before { background: linear-gradient(80deg, rgba(15,52,96,0.3) 0%, rgba(15,52,96,0) 100%) !important; }
+        .hero-figure-box-08 { background: #0f3460 !important; }
+        .pricing-table-inner { background: #1a1a2e !important; }
+        .pricing-table-features-title { color: #fff !important; }
+        .pricing-table-price-amount { color: #fff !important; }
+        .pricing-table-features li { border-color: rgba(255,255,255,0.1) !important; }
+        .pricing-table-features li span { color: #c0c0c0 !important; }
+        .pricing-table { padding: 12px; }
+        .pricing-table-inner { border-radius: 12px; padding: 32px 28px; }
+        .feature-title { color: #fff !important; }
+        .feature p { color: #aaa !important; }
+        .hero-title { color: #fff !important; }
+        .hero-paragraph { color: #ccc !important; }
+        .pricing-table-price-currency { color: #8A94A7 !important; }
+        .cta-inner { background: #0f3460 !important; }
+        .cta-inner h3 { color: #fff !important; }
+        .text-xs { color: #aaa !important; }
+        .pricing-header .section-title { color: #fff !important; }
+        .pricing-header .section-paragraph { color: #aaa !important; }
+        .features .section-title { color: #fff !important; }
+        .has-bottom-divider::after { background: rgba(255,255,255,0.06) !important; }
+        .site-footer { border-top: 1px solid rgba(255,255,255,0.05); }
+        .footer-copyright { color: #666 !important; }
+        .footer-links a { color: #888 !important; }
+        .footer-links a:hover { color: #fff !important; }
+        .header-links a:not(.button) { color: #ccc !important; }
+        .header-links a:not(.button):hover { color: #fff !important; }
+        .hero-figure-box-05, .hero-figure-box-06, .hero-figure-box-07 {
+            background-color: rgba(255,255,255,0.04) !important;
+            box-shadow: -20px 32px 64px rgba(0,0,0,0.5) !important;
+        }
+        /* 3D盒子边框发光 */
+        .hero-figure-box-01, .hero-figure-box-02, .hero-figure-box-03, .hero-figure-box-04 {
+            opacity: 0.6;
+        }
+        .hero-figure-box-10 {
+            background: rgba(0,191,251,0.15) !important;
+        }
+    </style>
+</head>
+<body class="is-boxed has-animations" style="background:#0a0a12;">
+    <div class="body-wrap" style="background:#0f0f1a;">
+
+        <!-- ===== 顶栏 ===== -->
+        <header class="site-header">
+            <div class="container">
+                <div class="site-header-inner">
+                    <div class="brand header-brand">
+                        <h1 class="m-0">
+                            <a href="/">
+                                <span style="font-size:28px;font-weight:700;color:#fff;letter-spacing:2px;">🛡️ 智慧安防</span>
+                            </a>
+                        </h1>
+                    </div>
+                    <div class="header-links">
+                        <ul class="list-reset">
+                            <li><a href="#features" style="color:#ccc;">功能</a></li>
+                            <li><a href="#pricing" style="color:#ccc;">方案</a></li>
+                            <li><a href="/signin.html" class="button button-primary" style="background:linear-gradient(65deg,#0f3460 0,#1a5276 100%) !important;">进入系统</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===== 主内容 ===== -->
+        <main>
+
+            <!-- ===== HERO 区域 ===== -->
+            <section class="hero" style="padding-top:40px;padding-bottom:60px;">
+                <div class="container">
+                    <div class="hero-inner">
+                        <div class="hero-copy">
+                            <h1 class="hero-title mt-0" style="font-size:48px;line-height:1.2;color:#fff;">智慧安防系统</h1>
+                            <p class="hero-paragraph" style="font-size:20px;color:#aaa;margin-top:16px;">基于 AI 视觉分析的智能安防平台，提供设备监控、告警管理、<br>实时布防等一体化安全解决方案，7×24 小时守护您的安全。</p>
+                            <div class="hero-cta" style="margin-top:28px;">
+                                <a class="button button-primary" href="/signin.html" style="background:linear-gradient(65deg,#0f3460 0,#1a5276 100%) !important;padding:14px 40px;font-size:16px;">进入系统</a>
+                                <a class="button" href="#features" style="border:1px solid rgba(255,255,255,0.15);color:#ccc;background:transparent;padding:14px 32px;">了解更多</a>
+                            </div>
+                        </div>
+                        <div class="hero-figure anime-element">
+                            <svg class="placeholder" width="528" height="396" viewBox="0 0 528 396">
+                                <rect width="528" height="396" style="fill:transparent;" />
+                            </svg>
+                            <div class="hero-figure-box hero-figure-box-01" data-rotation="45deg"></div>
+                            <div class="hero-figure-box hero-figure-box-02" data-rotation="-45deg"></div>
+                            <div class="hero-figure-box hero-figure-box-03" data-rotation="0deg"></div>
+                            <div class="hero-figure-box hero-figure-box-04" data-rotation="-135deg"></div>
+                            <div class="hero-figure-box hero-figure-box-05"></div>
+                            <div class="hero-figure-box hero-figure-box-06"></div>
+                            <div class="hero-figure-box hero-figure-box-07"></div>
+                            <div class="hero-figure-box hero-figure-box-08" data-rotation="-22deg"></div>
+                            <div class="hero-figure-box hero-figure-box-09" data-rotation="-52deg"></div>
+                            <div class="hero-figure-box hero-figure-box-10" data-rotation="-50deg"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== 功能特性区域 ===== -->
+            <section id="features" class="features section" style="padding:20px 0 40px;">
+                <div class="container">
+                    <div class="features-inner section-inner has-bottom-divider" style="padding-top:20px;padding-bottom:40px;">
+                        <h2 class="section-title text-center mt-0" style="font-size:32px;color:#fff;margin-bottom:40px;">核心功能</h2>
+                        <div class="features-wrap">
+                            <div class="feature text-center is-revealing">
+                                <div class="feature-inner">
+                                    <div class="feature-icon" style="font-size:48px;">📡</div>
+                                    <h4 class="feature-title mt-24" style="color:#fff;">实时设备监控</h4>
+                                    <p class="text-sm mb-0" style="color:#aaa;">支持多种传感器设备接入，实时查看设备在线状态、感应记录，一屏掌握所有安防设备动态。</p>
+                                </div>
+                            </div>
+                            <div class="feature text-center is-revealing">
+                                <div class="feature-inner">
+                                    <div class="feature-icon" style="font-size:48px;">🚨</div>
+                                    <h4 class="feature-title mt-24" style="color:#fff;">智能告警管理</h4>
+                                    <p class="text-sm mb-0" style="color:#aaa;">AI 自动识别异常行为，秒级告警推送，支持居民上报、保安处理、管理员审核的完整闭环。</p>
+                                </div>
+                            </div>
+                            <div class="feature text-center is-revealing">
+                                <div class="feature-inner">
+                                    <div class="feature-icon" style="font-size:48px;">🛡️</div>
+                                    <h4 class="feature-title mt-24" style="color:#fff;">一键布防/撤防</h4>
+                                    <p class="text-sm mb-0" style="color:#aaa;">支持全局布防、单设备布防、定时布防，灵活满足不同场景的安全需求。</p>
+                                </div>
+                            </div>
+                            <div class="feature text-center is-revealing">
+                                <div class="feature-inner">
+                                    <div class="feature-icon" style="font-size:48px;">👥</div>
+                                    <h4 class="feature-title mt-24" style="color:#fff;">多角色权限管理</h4>
+                                    <p class="text-sm mb-0" style="color:#aaa;">居民、保安、管理员三种角色，数据隔离，权限分明，保护住户隐私。</p>
+                                </div>
+                            </div>
+                            <div class="feature text-center is-revealing">
+                                <div class="feature-inner">
+                                    <div class="feature-icon" style="font-size:48px;">🤖</div>
+                                    <h4 class="feature-title mt-24" style="color:#fff;">AI 视觉分析</h4>
+                                    <p class="text-sm mb-0" style="color:#aaa;">基于 MediaPipe 的人体姿态识别，摄像头实时检测，异常行为自动触发告警。</p>
+                                </div>
+                            </div>
+                            <div class="feature text-center is-revealing">
+                                <div class="feature-inner">
+                                    <div class="feature-icon" style="font-size:48px;">🔒</div>
+                                    <h4 class="feature-title mt-24" style="color:#fff;">数据安全加密</h4>
+                                    <p class="text-sm mb-0" style="color:#aaa;">设备认证、身份验证、操作审计，全方位保障系统数据安全。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== 方案/定价区域 ===== -->
+            <section id="pricing" class="pricing section" style="padding:0 0 40px;">
+                <div class="container-sm">
+                    <div class="pricing-inner section-inner" style="padding-top:20px;padding-bottom:40px;">
+                        <div class="pricing-header text-center">
+                            <h2 class="section-title mt-0" style="color:#fff;">选择适合您的方案</h2>
+                            <p class="section-paragraph mb-0" style="color:#aaa;">灵活的服务方案，满足不同规模的安防需求</p>
+                        </div>
+                        <div class="pricing-tables-wrap">
+                            <div class="pricing-table">
+                                <div class="pricing-table-inner is-revealing">
+                                    <div class="pricing-table-main">
+                                        <div class="pricing-table-header pb-24">
+                                            <div class="pricing-table-price">
+                                                <span class="pricing-table-price-currency h2" style="color:#8A94A7;">¥</span>
+                                                <span class="pricing-table-price-amount h1" style="color:#fff;">0</span>
+                                                <span class="text-xs" style="color:#aaa;">/ 基础版</span>
+                                            </div>
+                                        </div>
+                                        <div class="pricing-table-features-title text-xs pt-24 pb-24" style="color:#fff;">适合个人家庭</div>
+                                        <ul class="pricing-table-features list-reset text-xs">
+                                            <li><span style="color:#c0c0c0;">📡 5 台设备接入</span></li>
+                                            <li><span style="color:#c0c0c0;">🚨 基础告警通知</span></li>
+                                            <li><span style="color:#c0c0c0;">🛡 手动布防/撤防</span></li>
+                                            <li><span style="color:#c0c0c0;">📋 7 天记录存储</span></li>
+                                        </ul>
+                                    </div>
+                                    <div class="pricing-table-cta mb-8">
+                                        <a class="button button-primary button-shadow button-block" href="/signin.html" style="background:linear-gradient(65deg,#0f3460 0,#1a5276 100%) !important;">开始使用</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pricing-table">
+                                <div class="pricing-table-inner is-revealing" style="border:2px solid #0f3460;">
+                                    <div class="pricing-table-main">
+                                        <div class="pricing-table-header pb-24">
+                                            <div class="pricing-table-price">
+                                                <span class="pricing-table-price-currency h2" style="color:#8A94A7;">¥</span>
+                                                <span class="pricing-table-price-amount h1" style="color:#fff;">299</span>
+                                                <span class="text-xs" style="color:#aaa;">/ 专业版</span>
+                                            </div>
+                                            <span style="display:inline-block;background:#0f3460;color:#fff;padding:2px 16px;border-radius:20px;font-size:12px;margin-top:8px;">🔥 最受欢迎</span>
+                                        </div>
+                                        <div class="pricing-table-features-title text-xs pt-24 pb-24" style="color:#fff;">适合中小型物业</div>
+                                        <ul class="pricing-table-features list-reset text-xs">
+                                            <li><span style="color:#c0c0c0;">📡 50 台设备接入</span></li>
+                                            <li><span style="color:#c0c0c0;">🚨 AI 智能告警</span></li>
+                                            <li><span style="color:#c0c0c0;">🛡 定时布防/撤防</span></li>
+                                            <li><span style="color:#c0c0c0;">📋 30 天记录存储</span></li>
+                                            <li><span style="color:#c0c0c0;">👥 多角色权限管理</span></li>
+                                        </ul>
+                                    </div>
+                                    <div class="pricing-table-cta mb-8">
+                                        <a class="button button-primary button-shadow button-block" href="/signin.html" style="background:linear-gradient(65deg,#0f3460 0,#1a5276 100%) !important;">开始使用</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pricing-table">
+                                <div class="pricing-table-inner is-revealing">
+                                    <div class="pricing-table-main">
+                                        <div class="pricing-table-header pb-24">
+                                            <div class="pricing-table-price">
+                                                <span class="pricing-table-price-currency h2" style="color:#8A94A7;">¥</span>
+                                                <span class="pricing-table-price-amount h1" style="color:#fff;">999</span>
+                                                <span class="text-xs" style="color:#aaa;">/ 企业版</span>
+                                            </div>
+                                        </div>
+                                        <div class="pricing-table-features-title text-xs pt-24 pb-24" style="color:#fff;">适合大型园区/企业</div>
+                                        <ul class="pricing-table-features list-reset text-xs">
+                                            <li><span style="color:#c0c0c0;">📡 无限设备接入</span></li>
+                                            <li><span style="color:#c0c0c0;">🚨 AI 智能告警 + 视频分析</span></li>
+                                            <li><span style="color:#c0c0c0;">🛡 智能布防策略</span></li>
+                                            <li><span style="color:#c0c0c0;">📋 90 天记录存储</span></li>
+                                            <li><span style="color:#c0c0c0;">👥 完整权限体系</span></li>
+                                            <li><span style="color:#c0c0c0;">📊 数据可视化大屏</span></li>
+                                        </ul>
+                                    </div>
+                                    <div class="pricing-table-cta mb-8">
+                                        <a class="button button-primary button-shadow button-block" href="/signin.html" style="background:linear-gradient(65deg,#0f3460 0,#1a5276 100%) !important;">开始使用</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== CTA 区域 ===== -->
+            <section class="cta section" style="padding:0 0 60px;">
+                <div class="container">
+                    <div class="cta-inner section-inner" style="background:linear-gradient(135deg,#0f3460,#1a1a2e);border-radius:20px;padding:48px 40px;">
+                        <h3 class="section-title mt-0" style="color:#fff;font-size:28px;">准备好体验智慧安防了吗？</h3>
+                        <div class="cta-cta" style="margin-top:20px;">
+                            <a class="button button-primary button-wide-mobile" href="/signin.html" style="background:linear-gradient(65deg,#1a5276 0,#0f3460 100%) !important;padding:14px 48px;font-size:16px;">立即进入系统</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ===== 底部 ===== -->
+        <footer class="site-footer" style="border-top:1px solid rgba(255,255,255,0.04);padding:20px 0;">
+            <div class="container">
+                <div class="site-footer-inner" style="padding:20px 0;">
+                    <div class="brand footer-brand">
+                        <a href="/">
+                            <span style="font-size:18px;font-weight:600;color:#666;">🛡️ 智慧安防</span>
+                        </a>
+                    </div>
+                    <ul class="footer-links list-reset">
+                        <li><a href="#features" style="color:#666;">功能</a></li>
+                        <li><a href="#pricing" style="color:#666;">方案</a></li>
+                        <li><a href="/signin.html" style="color:#666;">登录</a></li>
+                    </ul>
+                    <div class="footer-copyright" style="color:#444;">&copy; 2026 智慧安防系统</div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <script src="js/main.min.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+            anchor.addEventListener('click', function(e) {
+                var href = this.getAttribute('href');
+                if (href === '#') return;
+                e.preventDefault();
+                var target = document.querySelector(href);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    });
+    </script>
+    <script>
+        // 已登录用户：进入系统直达后台
+        (function() {
+            try {
+                var u = JSON.parse(localStorage.getItem('user'));
+                if (u && u.result === 'ok') {
+                    document.querySelectorAll('a[href="/signin.html"]').forEach(function(a) {
+                        a.href = '/dashboard.html'; a.textContent = '进入后台';
+                    });
+                }
+            } catch(e) {}
+        })();
+    </script>
+</body>
+</html>

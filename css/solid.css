@@ -1,0 +1,796 @@
+/* ============================================================
+   solid.css - 官网完整样式（可直接使用）
+   基于 index.html 内联样式整理
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a12;
+    color: #333;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.is-boxed {
+    background: #0f0f1a;
+}
+
+.body-wrap {
+    background: #0f0f1a;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* ===== 容器 ===== */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.container-sm {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* ===== 工具类 ===== */
+.m-0 {
+    margin: 0;
+}
+
+.mt-0 {
+    margin-top: 0;
+}
+
+.mt-24 {
+    margin-top: 24px;
+}
+
+.mb-0 {
+    margin-bottom: 0;
+}
+
+.mb-8 {
+    margin-bottom: 8px;
+}
+
+.pt-24 {
+    padding-top: 24px;
+}
+
+.pb-24 {
+    padding-bottom: 24px;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-xs {
+    font-size: 12px;
+    color: #aaa;
+}
+
+.list-reset {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.has-animations {
+    /* 由 JS 控制 */;
+}
+
+.is-revealing {
+    /* 由 ScrollReveal 控制 */;
+}
+
+/* ===== 按钮 ===== */
+.button {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    line-height: 1.4;
+}
+
+.button-primary {
+    background: linear-gradient(65deg, #0f3460 0, #1a5276 100%);
+    color: #fff !important;
+    box-shadow: 0 4px 16px rgba(15, 52, 96, 0.35);
+}
+
+.button-primary:hover {
+    background: linear-gradient(65deg, #1a3a6a 0, #1a5a8a 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(15, 52, 96, 0.45);
+}
+
+.button-shadow {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.button-block {
+    display: block;
+    width: 100%;
+    text-align: center;
+}
+
+.button-wide-mobile {
+    /* 响应式由媒体查询控制 */;
+}
+
+/* ===== 顶部导航 ===== */
+.site-header {
+    position: relative;
+    padding: 16px 0;
+    z-index: 10;
+}
+
+.site-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(80deg, rgba(15, 52, 96, 0.3) 0%, rgba(15, 52, 96, 0) 100%);
+    pointer-events: none;
+}
+
+.site-header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.brand.header-brand h1 {
+    font-size: 0;
+}
+
+.brand.header-brand a {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 2px;
+    text-decoration: none;
+}
+
+.header-links ul {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.header-links a:not(.button) {
+    color: #ccc;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.header-links a:not(.button):hover {
+    color: #fff;
+}
+
+/* ===== Hero ===== */
+.hero {
+    padding-top: 40px;
+    padding-bottom: 60px;
+    position: relative;
+}
+
+.hero-inner {
+    display: flex;
+    align-items: center;
+    gap: 60px;
+    position: relative;
+}
+
+.hero-copy {
+    flex: 1;
+}
+
+.hero-title {
+    font-size: 48px;
+    line-height: 1.2;
+    color: #fff;
+    font-weight: 700;
+    margin: 0 0 16px 0;
+}
+
+.hero-paragraph {
+    font-size: 20px;
+    color: #aaa;
+    margin: 16px 0 0 0;
+    line-height: 1.6;
+}
+
+.hero-cta {
+    margin-top: 28px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.hero-cta .button {
+    padding: 14px 40px;
+    font-size: 16px;
+}
+
+.hero-cta .button:last-child {
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #ccc;
+    background: transparent;
+    padding: 14px 32px;
+}
+
+.hero-cta .button:last-child:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* ===== Hero 3D 图形 ===== */
+.hero-figure {
+    flex: 1;
+    position: relative;
+    min-height: 396px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-figure .placeholder {
+    width: 100%;
+    max-width: 528px;
+    height: auto;
+}
+
+.hero-figure-box {
+    position: absolute;
+    border-radius: 16px;
+    will-change: transform;
+}
+
+.hero-figure-box-01,
+.hero-figure-box-02,
+.hero-figure-box-03,
+.hero-figure-box-04 {
+    width: 100px;
+    height: 100px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    opacity: 0;
+}
+
+.hero-figure-box-01 {
+    top: 20px;
+    left: 10%;
+}
+
+.hero-figure-box-02 {
+    bottom: 20px;
+    right: 10%;
+}
+
+.hero-figure-box-03 {
+    top: 50%;
+    left: 5%;
+    transform: translateY(-50%);
+}
+
+.hero-figure-box-04 {
+    bottom: 30%;
+    right: 5%;
+}
+
+.hero-figure-box-05,
+.hero-figure-box-06,
+.hero-figure-box-07 {
+    background-color: rgba(255, 255, 255, 0.04);
+    box-shadow: -20px 32px 64px rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+    opacity: 0;
+}
+
+.hero-figure-box-05 {
+    width: 200px;
+    height: 200px;
+    top: 10%;
+    right: 5%;
+}
+
+.hero-figure-box-06 {
+    width: 120px;
+    height: 120px;
+    bottom: 10%;
+    left: 5%;
+}
+
+.hero-figure-box-07 {
+    width: 80px;
+    height: 80px;
+    top: 20%;
+    left: 15%;
+}
+
+.hero-figure-box-08 {
+    background: #0f3460;
+    width: 60px;
+    height: 60px;
+    bottom: 15%;
+    right: 20%;
+    border-radius: 12px;
+    opacity: 0;
+}
+
+.hero-figure-box-09 {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.04);
+    top: 15%;
+    right: 30%;
+    border-radius: 50%;
+    opacity: 0;
+}
+
+.hero-figure-box-10 {
+    background: rgba(0, 191, 251, 0.15);
+    width: 160px;
+    height: 160px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    opacity: 0;
+}
+
+/* ===== 功能特性 ===== */
+.features {
+    padding: 20px 0 40px;
+}
+
+.features-inner {
+    padding-top: 20px;
+    padding-bottom: 40px;
+}
+
+.has-bottom-divider::after {
+    content: '';
+    display: block;
+    margin-top: 40px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.section-title {
+    font-size: 32px;
+    color: #fff;
+    margin: 0 0 40px 0;
+    font-weight: 700;
+}
+
+.section-paragraph {
+    font-size: 18px;
+    color: #aaa;
+    margin: 0 0 32px 0;
+}
+
+.features-wrap {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+.feature {
+    text-align: center;
+}
+
+.feature-inner {
+    padding: 20px;
+}
+
+.feature-icon {
+    font-size: 48px;
+    line-height: 1;
+}
+
+.feature-title {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 24px 0 8px 0;
+}
+
+.feature p {
+    color: #aaa;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* ===== 定价方案 ===== */
+.pricing {
+    padding: 0 0 40px;
+}
+
+.pricing-inner {
+    padding-top: 20px;
+    padding-bottom: 40px;
+}
+
+.pricing-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.pricing-header .section-title {
+    color: #fff;
+}
+
+.pricing-header .section-paragraph {
+    color: #aaa;
+}
+
+.pricing-tables-wrap {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.pricing-table {
+    padding: 12px;
+}
+
+.pricing-table-inner {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 32px 28px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pricing-table-inner:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+
+.pricing-table-inner.bordered {
+    border: 2px solid #0f3460;
+}
+
+.pricing-table-main {
+    /* 主内容 */;
+}
+
+.pricing-table-header {
+    text-align: center;
+}
+
+.pricing-table-price {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 2px;
+}
+
+.pricing-table-price-currency {
+    font-size: 20px;
+    color: #8A94A7;
+    font-weight: 600;
+}
+
+.pricing-table-price-amount {
+    font-size: 48px;
+    color: #fff;
+    font-weight: 700;
+}
+
+.pricing-table-price .text-xs {
+    color: #aaa;
+    font-size: 12px;
+}
+
+.pricing-table-features-title {
+    color: #fff;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: center;
+    padding: 24px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pricing-table-features {
+    padding: 16px 0;
+}
+
+.pricing-table-features li {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    text-align: center;
+}
+
+.pricing-table-features li:last-child {
+    border-bottom: none;
+}
+
+.pricing-table-features li span {
+    color: #c0c0c0;
+    font-size: 13px;
+}
+
+.pricing-table-cta {
+    margin-top: 16px;
+}
+
+.pricing-table-cta .button {
+    text-align: center;
+    justify-content: center;
+    font-size: 14px;
+    padding: 14px 20px;
+}
+
+/* ===== CTA ===== */
+.cta {
+    padding: 0 0 60px;
+}
+
+.cta-inner {
+    background: linear-gradient(135deg, #0f3460, #1a1a2e);
+    border-radius: 20px;
+    padding: 48px 40px;
+    text-align: center;
+}
+
+.cta-inner h3 {
+    color: #fff;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.cta-cta {
+    margin-top: 20px;
+}
+
+.cta-cta .button {
+    padding: 14px 48px;
+    font-size: 16px;
+    background: linear-gradient(65deg, #1a5276 0, #0f3460 100%);
+    color: #fff;
+}
+
+.cta-cta .button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* ===== 页脚 ===== */
+.site-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+    padding: 20px 0;
+    margin-top: auto;
+}
+
+.site-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.brand.footer-brand a {
+    font-size: 18px;
+    font-weight: 600;
+    color: #666;
+    text-decoration: none;
+}
+
+.footer-links {
+    display: flex;
+    gap: 24px;
+}
+
+.footer-links a {
+    color: #666;
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s;
+}
+
+.footer-links a:hover {
+    color: #fff;
+}
+
+.footer-copyright {
+    color: #444;
+    font-size: 13px;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 1024px) {
+    .features-wrap {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pricing-tables-wrap {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pricing-tables-wrap .pricing-table:last-child {
+        grid-column: span 2;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-inner {
+        flex-direction: column;
+        gap: 40px;
+        text-align: center;
+    }
+
+    .hero-title {
+        font-size: 32px;
+    }
+
+    .hero-paragraph {
+        font-size: 17px;
+    }
+
+    .hero-cta {
+        justify-content: center;
+    }
+
+    .hero-figure {
+        min-height: 260px;
+    }
+
+    .hero-figure-box-01,
+    .hero-figure-box-02,
+    .hero-figure-box-03,
+    .hero-figure-box-04 {
+        width: 60px;
+        height: 60px;
+    }
+
+    .hero-figure-box-05 {
+        width: 140px;
+        height: 140px;
+    }
+
+    .hero-figure-box-06 {
+        width: 80px;
+        height: 80px;
+    }
+
+    .hero-figure-box-07 {
+        width: 50px;
+        height: 50px;
+    }
+
+    .hero-figure-box-08 {
+        width: 40px;
+        height: 40px;
+    }
+
+    .hero-figure-box-10 {
+        width: 100px;
+        height: 100px;
+    }
+
+    .features-wrap {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .pricing-tables-wrap {
+        grid-template-columns: 1fr;
+    }
+
+    .pricing-tables-wrap .pricing-table:last-child {
+        grid-column: span 1;
+        max-width: 100%;
+    }
+
+    .section-title {
+        font-size: 26px;
+    }
+
+    .site-header-inner {
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+    }
+
+    .header-links ul {
+        gap: 16px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .brand.header-brand a {
+        font-size: 22px;
+    }
+
+    .cta-inner {
+        padding: 32px 20px;
+    }
+
+    .cta-inner h3 {
+        font-size: 22px;
+    }
+
+    .site-footer-inner {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+    }
+
+    .footer-links {
+        gap: 16px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .pricing-table-inner {
+        padding: 24px 20px;
+    }
+
+    .button-wide-mobile {
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-title {
+        font-size: 26px;
+    }
+
+    .hero-cta .button {
+        padding: 12px 24px;
+        font-size: 14px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .hero-cta {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pricing-table-price-amount {
+        font-size: 36px;
+    }
+}

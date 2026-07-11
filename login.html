@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>幼儿园智能平台 - 统一登录</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+body { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #FFF8F2 0%, #FFE4D0 50%, #FFF0E5 100%); min-height:100vh; }
+.login-card { background: var(--card-bg); border-radius: 18px; padding: 48px; width: 400px; text-align: center; box-shadow: 0 8px 40px rgba(139,115,85,0.12); border: 1px solid var(--border); }
+.login-card .icon { font-size: 56px; margin-bottom: 12px; }
+.login-card h2 { font-size: 26px; color: var(--text); margin-bottom: 6px; }
+.login-card p { color: var(--text-dim); font-size: 14px; margin-bottom: 32px; }
+.field { text-align: left; margin-bottom: 18px; }
+.field label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 4px; font-weight: 600; }
+.field input { width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--warm-bg); color: var(--text); font-size: 15px; outline: none; }
+.field input:focus { border-color: var(--warm); background: #fff; }
+.login-btn { width: 100%; padding: 14px; border-radius: 12px; border: none; background: linear-gradient(135deg, #FF8C42, #FFAA6E); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 6px; box-shadow: 0 4px 16px rgba(255,140,66,0.35); transition: transform 0.2s; }
+.login-btn:hover { transform: translateY(-2px); }
+.error { color: var(--red); font-size: 13px; margin-top: 10px; }
+.hint { background: var(--warm-bg); border-radius: 12px; padding: 14px 16px; margin-top: 24px; font-size: 12px; color: var(--text-dim); line-height: 1.8; border: 1px solid var(--border); text-align: left; }
+.hint strong { color: var(--warm); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="login-card">
+  <div class="icon">🏫</div>
+  <h2>幼儿园智能平台</h2>
+  <p>统一登录入口</p>
+  <div class="field"><label>👤 用户名</label><input id="lu" value="admin1" placeholder="输入用户名"></div>
+  <div class="field"><label>🔒 密码</label><input id="lp" type="password" value="123456" placeholder="输入密码"></div>
+  <button class="login-btn" onclick="doLogin()">登 录</button>
+  <p class="error" id="err"></p>
+  <div class="hint">
+    <strong>🔑 演示账号</strong><br>
+    ⚙️ admin1 / 123456 — 安防管理员 · 全部模块<br>
+    👮 guard1 / 123456 — 保安 · 接送+危险区+围栏<br>
+    👨‍👩‍👧 parent1 / 123456 — 家长 · 家长端专属<br>
+    👩‍🏫 teacher1 / 123456 — 老师 · 接送+午睡
+  </div>
+</div>
+<script>
+async function doLogin() {
+  const u = document.getElementById('lu').value.trim();
+  const p = document.getElementById('lp').value;
+  if (!u || !p) return document.getElementById('err').textContent = '请输入用户名和密码';
+  try {
+    const r = await fetch('/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:u,password:p}) });
+    const d = await r.json();
+    if (d.result === 'ok') {
+      localStorage.setItem('user', JSON.stringify(d));
+      const role = d.role || 'resident';
+      const pages = { admin:'/modules.html', guard:'/security.html', resident:'/dashboard.html', parent:'/parent.html', teacher:'/teacher.html' };
+      window.location.href = pages[role] || '/modules.html';
+    } else {
+      document.getElementById('err').textContent = d.msg || '登录失败';
+    }
+  } catch(e) {
+    document.getElementById('err').textContent = '网络错误';
+  }
+}
+</script>
+</body>
+</html>

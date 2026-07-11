@@ -1,0 +1,367 @@
+/* ===== 全局 ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: 'Baloo 2', 'Comic Sans MS', 'Chalkboard SE', cursive;
+    background: linear-gradient(145deg, #FFF5F7 0%, #FCE4EC 40%, #F3E5F5 70%, #E8EAF6 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+}
+body::before {
+    content: '🌸 🌼 🌺 🌷 🌸';
+    position: absolute;
+    top: 10px;
+    left: 0;
+    width: 100%;
+    font-size: 32px;
+    opacity: 0.08;
+    letter-spacing: 30px;
+    text-align: center;
+    pointer-events: none;
+}
+body::after {
+    content: '⭐ ✨ ⭐ ✨ ⭐';
+    position: absolute;
+    bottom: 20px;
+    right: 0;
+    width: 100%;
+    font-size: 28px;
+    opacity: 0.06;
+    letter-spacing: 25px;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* ===== 主容器 ===== */
+#app {
+    max-width: 1100px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(16px);
+    border-radius: 48px;
+    padding: 28px 34px 20px;
+    box-shadow: 0 20px 60px rgba(233, 30, 99, 0.08),
+                0 8px 24px rgba(0, 0, 0, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    position: relative;
+    z-index: 2;
+    transition: all 0.3s ease;
+}
+
+/* ===== 顶栏 ===== */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 18px;
+    border-bottom: 3px dashed #F8BBD0;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.logo .icon {
+    font-size: 34px;
+    animation: float 4s ease-in-out infinite;
+}
+.logo .text {
+    font-size: 30px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #F06292, #BA68C8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255, 255, 255, 0.6);
+    padding: 4px 18px 4px 22px;
+    border-radius: 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+#user-name {
+    font-size: 20px;
+    color: #4A148C;
+    font-weight: 600;
+}
+.btn-logout {
+    background: #FFCDD2;
+    border: none;
+    border-radius: 30px;
+    padding: 6px 18px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: #C62828;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-logout:hover {
+    background: #EF9A9A;
+    transform: scale(1.04);
+}
+.btn-back {
+    background: #E8EAF6;
+    border: none;
+    border-radius: 30px;
+    padding: 6px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #3949AB;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.btn-back:hover {
+    background: #C5CAE9;
+    transform: scale(1.04);
+}
+
+/* ===== 卡片通用 ===== */
+.card {
+    background: #FFFFFF;
+    border-radius: 36px;
+    padding: 24px 28px;
+    margin-bottom: 28px;
+    box-shadow: 0 8px 32px rgba(233, 30, 99, 0.03),
+                0 2px 12px rgba(0, 0, 0, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    transition: transform 0.3s ease, box-shadow 0.3s;
+}
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(233, 30, 99, 0.06),
+                0 4px 16px rgba(0, 0, 0, 0.02);
+}
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+.card h3 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #4A148C;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.badge-sleeping {
+    font-size: 16px;
+    background: #E8F5E9;
+    color: #2E7D32;
+    padding: 4px 16px;
+    border-radius: 40px;
+    font-weight: 600;
+}
+.badge-sleeping.sleeping {
+    background: #FFF3E0;
+    color: #E65100;
+}
+
+/* ===== 双列 ===== */
+.row {
+    display: grid;
+    gap: 28px;
+}
+.two-col {
+    grid-template-columns: 1fr 1fr;
+}
+@media (max-width: 820px) {
+    .two-col { grid-template-columns: 1fr; }
+}
+
+/* ===== 睡眠卡片网格 ===== */
+.sleep-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+.sleep-card {
+    background: linear-gradient(145deg, #FCE4EC, #F8BBD0);
+    border-radius: 28px;
+    padding: 18px 20px;
+    border-left: 6px solid #EC407A;
+    box-shadow: 0 4px 16px rgba(233, 30, 99, 0.04);
+    transition: transform 0.2s ease;
+}
+.sleep-card:hover {
+    transform: scale(1.02) rotate(0.5deg);
+}
+.sleep-card .bed-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #880E4F;
+}
+.sleep-card .child-id {
+    font-size: 16px;
+    color: #6A1B4D;
+    opacity: 0.8;
+}
+.sleep-card .sleep-time {
+    font-size: 14px;
+    color: #8E24AA;
+    margin: 4px 0 10px;
+}
+.sleep-card .badge {
+    display: inline-block;
+    border-radius: 40px;
+    padding: 4px 18px;
+    font-weight: 600;
+    font-size: 15px;
+}
+.sleep-card .badge-green {
+    background: #C8E6C9;
+    color: #1B5E20;
+}
+
+/* ===== 表格 ===== */
+.table-wrap {
+    overflow-x: auto;
+}
+.data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+}
+.data-table th {
+    background: #F3E5F5;
+    color: #4A148C;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 12px 18px;
+    border-radius: 30px 30px 8px 8px;
+    text-align: left;
+}
+.data-table td {
+    background: #FAFAFA;
+    padding: 12px 18px;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    font-size: 15px;
+    color: #424242;
+}
+.data-table tr:hover td {
+    background: #FFF3E0;
+}
+.data-table .badge {
+    border-radius: 40px;
+    padding: 4px 16px;
+    font-weight: 600;
+    font-size: 14px;
+}
+.badge-green { background: #C8E6C9; color: #1B5E20; }
+.badge-gray { background: #F5F5F5; color: #757575; }
+
+/* ===== 快照网格 ===== */
+.snapshot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+    max-height: 380px;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+/* 自定义滚动条 */
+.snapshot-grid::-webkit-scrollbar { width: 6px; }
+.snapshot-grid::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 3px; }
+.snapshot-grid::-webkit-scrollbar-thumb { background: rgba(233,30,99,0.3); border-radius: 3px; }
+.snapshot-grid::-webkit-scrollbar-thumb:hover { background: rgba(233,30,99,0.5); }
+.snapshot-item {
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.02);
+    background: #fff;
+    border: 2px solid #F3E5F5;
+    transition: transform 0.25s ease, box-shadow 0.3s;
+}
+.snapshot-item:hover {
+    transform: scale(1.04) rotate(-0.5deg);
+    box-shadow: 0 12px 32px rgba(233, 30, 99, 0.06);
+}
+.snapshot-item img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    background: #F8F9FA;
+}
+.snapshot-item .caption {
+    padding: 8px 10px;
+    font-size: 14px;
+    text-align: center;
+    background: #FAFAFA;
+    color: #6A1B4D;
+    font-weight: 600;
+    border-top: 1px solid #F3E5F5;
+}
+.hint-text {
+    color: #B39DDB;
+    font-size: 18px;
+    font-style: italic;
+    padding: 12px 0;
+}
+
+/* ===== 按钮 ===== */
+.btn-primary {
+    background: linear-gradient(135deg, #F06292, #EC407A);
+    border: none;
+    border-radius: 60px;
+    padding: 12px 32px;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(233, 30, 99, 0.2);
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.btn-primary:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 12px 32px rgba(233, 30, 99, 0.3);
+}
+.btn-primary:active {
+    transform: scale(0.96);
+}
+
+/* ===== 底部 ===== */
+.footer {
+    margin-top: 32px;
+    padding-top: 18px;
+    border-top: 3px dashed #F8BBD0;
+    text-align: center;
+    color: #CE93D8;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+.footer span {
+    display: inline-block;
+    animation: twinkle 3s infinite;
+}
+@keyframes twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
